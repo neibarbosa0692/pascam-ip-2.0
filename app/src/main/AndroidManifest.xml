@@ -11,36 +11,27 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Internet permissions for streaming -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- ONVIF WS-Discovery (UniFi Protect / Home Assistant find the camera via multicast) -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Only needed on API 32 and below for legacy recordings/certificate file access. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Location: optional, used for the Wi-Fi signal badge on older Android versions and for
-         automatic night mode (sunrise/sunset) on every version. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission
         android:name="android.permission.NEARBY_WIFI_DEVICES"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
-    <!-- Optional start on boot, off by default -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.hardware.camera.any" />
 
-    <!-- Hardware NVRs subscribe to ONVIF events with a plain-HTTP ConsumerReference on the
-         LAN, so outbound wsnt:Notify POSTs must be allowed to use cleartext. The camera's
-         own endpoints remain plain HTTP unless TLS is enabled in Settings. -->
     <application
         android:usesCleartextTraffic="true"
         android:label="@string/app_name"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/pascam_ip_logo"
+        android:roundIcon="@drawable/pascam_ip_logo"
         android:supportsRtl="true"
         android:theme="@style/Theme.PasCamIP">
         <activity

@@ -1,66 +1,81 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- Camera permission -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission
-        android:name="android.permission.NEARBY_WIFI_DEVICES"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="s" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
-    <uses-feature android:name="android.hardware.camera.any" />
-
-    <application
-        android:usesCleartextTraffic="true"
-        android:label="@string/app_name"
-        android:icon="@drawable/pascam_ip_logo"
-        android:roundIcon="@drawable/pascam_ip_logo"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.PasCamIP">
-        <activity
-            android:name=".activities.MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".activities.SettingsActivity"
-            android:label="@string/settings"
-            android:parentActivityName=".activities.MainActivity"
-            android:theme="@style/Theme.PasCamIP.Settings" />
-
-        <service
-            android:name=".StreamingService"
-            android:foregroundServiceType="camera|microphone|location"
-            android:exported="false" />
-
-        <receiver
-            android:name=".BootReceiver"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-            </intent-filter>
-        </receiver>
-    </application>
-</manifest>
+/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgY
+GzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/
+2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5u
+bm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCACAAH0DASIAAhEBAxEB/8QA
+GwAAAgMBAQEAAAAAAAAAAAAAAgMBBAUGAAf/xABAEAACAQMCAwQHBQQJBQAA
+AAABAgMABBEFIRIxURNBYZEGIjJicYGxFEJSodEjM8HhFRYkJVOCsvDxNHJz
+g5L/xAAaAQACAwEBAAAAAAAAAAAAAAACAwEEBQAG/8QAKREAAgIBAwMCBwEB
+AAAAAAAAAQIAAxESITEEQVETIgUUMmFxgZGhsf/aAAwDAQACEQMRAD8A6FZW
+4cnBJPMip7Zug8qWPYFRmvKEnM0NIjftDjp5VP2mTqPKlVKjJ6Acz0qQzcAz
+tK+I0XEmMkjw251H2mTqPKlMeI9AOQqMjjVSccRAotbkhVJkaRyRGm6kA9oe
+VXLf9rAkhZssM91JbTgwx2rD/LVqCIQwJGCW4BjJ761ul6axSfV/7K9jqR7Z
+WvJTbtGFY+vnmBSftMn4vyq1d2gujGS5TgJOwznNImsxDC0naE8IzuKV1XT2
+6y1fH5hVsmADzBFy/eR5VBuJAcEjypIORmi9tfeH5is4O5GMx+kDtD+0P1Hl
+UfaG8PKlnxqKDU3cydIje3boPKhlmcYwcfCgqJeS1AJzO0iGf3a0NMAHZKTn
+4Ch4yPZAX4c/OiK77zgZ5vUHE+yjcg8yPhVia8gmiCRgMTuAp3qqBxsB1NQQ
+vaF1ABJ5irFVwrRhjmCyaiCe0ZxL3IPmSaTNL2bxuQAqsCcL3U729x7XeOtD
+wcewGSe6lKzIwIhYHeNbX7FTvIavwTLcQJNH7DjIz0rKbSFZC8rJEveW7qtQ
+X2n2sEcAvYm4F4c5/SvQUWWOMuuJTsVF+k5jL7UYLDg+0EgPnFU59Ztbi3eO
+FizsMAYp15Dbar2XZXMTFCSADnOarnT/ALOd0A8RypPVX2VA4XbzCqRDuTvJ
+jY8Iyq+VMinSCTtHRQo24s8jQqmdzso5mof19iNhyFY1dhQhzLJAbaHcXUdz
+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

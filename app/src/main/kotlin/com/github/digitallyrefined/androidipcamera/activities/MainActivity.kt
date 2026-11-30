@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var backGestureCallback: OnBackPressedCallback
     private lateinit var sponsorButton: ImageButton
     private var isFullscreen = false
+    private lateinit var launchSplashLogo: View
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -149,6 +150,8 @@ class MainActivity : AppCompatActivity() {
         // Initialize view binding first
         viewBinding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(viewBinding.root)
+        launchSplashLogo = findViewById(R.id.launchSplashLogo)
+        startLaunchSplashAnimation()
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
 
@@ -257,8 +260,10 @@ class MainActivity : AppCompatActivity() {
      * mode the padding is removed so the camera preview and black screen fill the display.
      */
     private fun applySystemBarInsets() {
-        val root = viewBinding.root
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+        // The splash overlay must remain edge-to-edge. Apply system-bar padding only
+        // to the camera/control content underneath it.
+        val content = viewBinding.root.getChildAt(0)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
             if (isFullscreen) {
                 view.setPadding(0, 0, 0, 0)
             } else {
@@ -270,7 +275,38 @@ class MainActivity : AppCompatActivity() {
             }
             insets
         }
-        ViewCompat.requestApplyInsets(root)
+        ViewCompat.requestApplyInsets(viewBinding.root)
+    }
+
+    /**
+     * Branded launch screen: the full PasCam IP logo is shown for about three seconds,
+     * with a restrained fade/scale entrance and exit. The streaming service can start
+     * underneath it, so the splash is purely visual and does not delay camera startup.
+     */
+    private fun startLaunchSplashAnimation() {
+        launchSplashLogo.alpha = 0f
+        launchSplashLogo.scaleX = 0.92f
+        launchSplashLogo.scaleY = 0.92f
+
+        launchSplashLogo.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(550L)
+            .start()
+
+        launchSplashLogo.postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+            launchSplashLogo.animate()
+                .alpha(0f)
+                .scaleX(1.03f)
+                .scaleY(1.03f)
+                .setDuration(450L)
+                .withEndAction {
+                    launchSplashLogo.visibility = View.GONE
+                }
+                .start()
+        }, 2550L)
     }
 
     /**

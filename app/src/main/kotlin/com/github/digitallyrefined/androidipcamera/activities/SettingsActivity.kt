@@ -245,17 +245,17 @@ class SettingsActivity : AppCompatActivity() {
                     if (port == null || port !in 1..65535) {
                         Toast.makeText(
                             requireContext(),
-                            "Port must be between 1 and 65535",
+                            "A porta deve estar entre 1 e 65535",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (isRtspEnabled() && port == configuredRtspPort()) {
-                        Toast.makeText(requireContext(), "Port is already used by the RTSP server", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta já está sendo usada pelo servidor RTSP", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (isRtspEnabled() && port == configuredOnvifPort()) {
-                        Toast.makeText(requireContext(), "Port is already used by the ONVIF server", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta já está sendo usada pelo servidor ONVIF", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     summary = "Port $port"
@@ -297,19 +297,19 @@ class SettingsActivity : AppCompatActivity() {
                     val enabled = newValue as Boolean
                     if (enabled && configuredRtspPort() == configuredHttpPort()) {
                         Toast.makeText(requireContext(),
-                            "RTSP port must differ from the streaming port",
+                            "A porta RTSP deve ser diferente da porta de transmissão",
                             Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (enabled && configuredRtspPort() == configuredOnvifPort()) {
                         Toast.makeText(requireContext(),
-                            "RTSP port must differ from the ONVIF port",
+                            "A porta RTSP deve ser diferente da porta ONVIF",
                             Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (enabled && configuredOnvifPort() == configuredHttpPort()) {
                         Toast.makeText(requireContext(),
-                            "ONVIF port must differ from the streaming port",
+                            "A porta ONVIF deve ser diferente da porta de transmissão",
                             Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
@@ -328,15 +328,15 @@ class SettingsActivity : AppCompatActivity() {
                 setOnPreferenceChangeListener { _, newValue ->
                     val port = newValue.toString().toIntOrNull()
                     if (port == null || port !in 1..65535) {
-                        Toast.makeText(requireContext(), "Port must be between 1 and 65535", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta deve estar entre 1 e 65535", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (port == configuredHttpPort()) {
-                        Toast.makeText(requireContext(), "RTSP port must differ from the streaming port", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta RTSP deve ser diferente da porta de transmissão", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (isRtspEnabled() && port == configuredOnvifPort()) {
-                        Toast.makeText(requireContext(), "RTSP port must differ from the ONVIF port", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta RTSP deve ser diferente da porta ONVIF", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     summary = "Port $port"
@@ -360,15 +360,15 @@ class SettingsActivity : AppCompatActivity() {
                 setOnPreferenceChangeListener { _, newValue ->
                     val port = newValue.toString().toIntOrNull()
                     if (port == null || port !in 1..65535) {
-                        Toast.makeText(requireContext(), "Port must be between 1 and 65535", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta deve estar entre 1 e 65535", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (port == configuredHttpPort()) {
-                        Toast.makeText(requireContext(), "ONVIF port must differ from the streaming port", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta ONVIF deve ser diferente da porta de transmissão", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     if (port == configuredRtspPort()) {
-                        Toast.makeText(requireContext(), "ONVIF port must differ from the RTSP port", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "A porta ONVIF deve ser diferente da porta RTSP", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
                     summary = "Port $port"
@@ -540,14 +540,14 @@ class SettingsActivity : AppCompatActivity() {
                     setOpenTunnelOptionsVisible(enabled)
                     if (!enabled) {
                         val status = OpenTunnelController.status(requireContext())
-                        val wasRegistered = status.registered || status.connected
+                        val wasRegistrared = status.registered || status.connected
                         // Drop a live tunnel but keep the identity and every other preference.
                         requireContext().startService(
                             Intent(requireContext(), StreamingService::class.java).setAction(
                                 StreamingService.ACTION_OPEN_TUNNEL_DISCONNECT
                             )
                         )
-                        if (wasRegistered) {
+                        if (wasRegistrared) {
                             Toast.makeText(
                                 requireContext(),
                                 "OpenTunnel disconnected",
@@ -644,7 +644,7 @@ class SettingsActivity : AppCompatActivity() {
                     )
                     Toast.makeText(
                         requireContext(),
-                        if (registered) "Connecting OpenTunnel…" else "Registering OpenTunnel…",
+                        if (registered) "Conectaring OpenTunnel…" else "Registraring OpenTunnel…",
                         Toast.LENGTH_SHORT
                     ).show()
                     true
@@ -654,11 +654,11 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("opentunnel_disconnect")?.apply {
                 setOnPreferenceClickListener {
                     AlertDialog.Builder(requireContext())
-                        .setTitle("Disconnect & disassociate?")
+                        .setTitle("Desconectar e desassociar?")
                         .setMessage(
                             "Once the tunnel is removed its public URL cannot be recovered."
                         )
-                        .setPositiveButton("Disconnect & disassociate") { _, _ ->
+                        .setPositiveButton("Desconectar & disassociate") { _, _ ->
                             requireContext().startService(
                                 Intent(requireContext(), StreamingService::class.java).setAction(
                                     StreamingService.ACTION_OPEN_TUNNEL_FORGET
@@ -666,7 +666,7 @@ class SettingsActivity : AppCompatActivity() {
                             )
                             Toast.makeText(
                                 requireContext(),
-                                "Disconnecting and deleting OpenTunnel files…",
+                                "Desconectaring and deleting OpenTunnel files…",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -680,7 +680,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         private fun registeredServerMessage(): String =
-            "Use Disconnect & disassociate before switching servers."
+            "Use Desconectar & disassociate before switching servers."
 
         private fun setOpenTunnelOptionsVisible(visible: Boolean) {
             listOf(
@@ -721,11 +721,11 @@ class SettingsActivity : AppCompatActivity() {
                 summary = when {
                     unavailable -> OpenTunnelController.unavailableReason ?: "Unavailable"
                     status.busy -> status.progressText()
-                    connected -> status.url ?: status.hostname ?: "Connected"
+                    connected -> status.url ?: status.hostname ?: "Conectared"
                     status.state == OpenTunnelStatus.STATE_STOPPED -> status.progressText()
                     !registered && status.hasFiles -> "Registration incomplete · not connected"
                     !registered -> "Not registered"
-                    else -> "Registered · not connected"
+                    else -> "Registrared · not connected"
                 }
                 // A live public URL can be shared; every other state is informational only.
                 isSelectable = connected && !status.url.isNullOrBlank()
@@ -736,16 +736,16 @@ class SettingsActivity : AppCompatActivity() {
                 isVisible = !connected && !status.busy
                 isEnabled = !unavailable
                 if (registered) {
-                    title = "Connect"
-                    summary = "Connect this camera's registered tunnel"
+                    title = "Conectar"
+                    summary = "Conectar this camera's registered tunnel"
                 } else {
-                    title = "Register"
+                    title = "Registrar"
                     summary = "Create a public tunnel and connect"
                 }
             }
 
             findPreference<Preference>("opentunnel_disconnect")?.apply {
-                // Registered identities can be removed whether connected or not. Incomplete
+                // Registrared identities can be removed whether connected or not. Incomplete
                 // provisioning (e.g. a failed certificate request) can be cleared too.
                 isVisible = registered || status.hasFiles
                 isEnabled = !unavailable && status.state != OpenTunnelStatus.STATE_FORGETTING
@@ -846,7 +846,7 @@ class SettingsActivity : AppCompatActivity() {
                         }
                         findPreference<Preference>("recording_storage_uri")?.summary = recordingStorageSummary()
                         Toast.makeText(requireContext(),
-                            "Recording location updated", Toast.LENGTH_SHORT).show()
+                            "Local das gravações atualizado", Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Toast.makeText(requireContext(),
                             "Could not use that folder: ${e.message}",
@@ -892,7 +892,7 @@ class SettingsActivity : AppCompatActivity() {
                 action = StreamingService.ACTION_RESTART_SERVER
             }
             requireContext().startService(intent)
-            Toast.makeText(requireContext(), "Server restarting...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Servidor reiniciando...", Toast.LENGTH_SHORT).show()
         }
     }
 }

@@ -737,10 +737,10 @@ class SettingsActivity : AppCompatActivity() {
                 isEnabled = !unavailable
                 if (registered) {
                     title = "Conectar"
-                    summary = "Conectar this camera's registered tunnel"
+                    summary = "Conectar o túnel registrado desta câmera"
                 } else {
                     title = "Registrar"
-                    summary = "Create a public tunnel and connect"
+                    summary = "Criar um túnel público e conectar"
                 }
             }
 

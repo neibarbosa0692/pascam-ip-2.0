@@ -454,7 +454,7 @@ class StreamingService : LifecycleService() {
     private fun startForegroundService(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel(CHANNEL_ID, "Streaming Service", NotificationManager.IMPORTANCE_LOW))
+                .createNotificationChannel(NotificationChannel(CHANNEL_ID, "Serviço de transmissão", NotificationManager.IMPORTANCE_LOW))
         }
         // The camera/microphone type constants (and the ability to claim them) arrived in API 30;
         // API 29 only has the plain two-argument startForeground().
@@ -554,8 +554,8 @@ class StreamingService : LifecycleService() {
             Intent(this, StreamingService::class.java).setAction(ACTION_RESTART_NOTIFICATION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(if (cameraActive) "Android IP Camera Streaming" else "Android IP Camera")
-            .setContentText(if (cameraActive) "Camera server is running in background" else "Tap to start streaming")
+            .setContentTitle(if (cameraActive) "Transmissão do PasCam IP" else "PasCam IP")
+            .setContentText(if (cameraActive) "Servidor da câmera está em execução em segundo plano" else "Toque para iniciar a transmissão")
             .setSmallIcon(R.drawable.ic_notification)
             .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setContentIntent(contentPI)
@@ -592,8 +592,8 @@ class StreamingService : LifecycleService() {
             Intent(this, com.github.digitallyrefined.androidipcamera.activities.MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(this, MOTION_CHANNEL_ID)
-            .setContentTitle("Motion detected")
-            .setContentText("Android IP Camera saw movement")
+            .setContentTitle("Movimento detectado")
+            .setContentText("PasCam IP saw movement")
             .setSmallIcon(R.drawable.ic_notification)
             .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setContentIntent(contentPI)

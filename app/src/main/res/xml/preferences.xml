@@ -5,7 +5,7 @@
         android:title="Autenticação">
         <CheckBoxPreference
             android:key="enable_auth"
-            android:title="Enable Autenticação"
+            android:title="Ativar autenticação"
             android:summary="Exigir usuário/senha para acessar a transmissão"
             android:defaultValue="true" />
         <com.github.digitallyrefined.androidipcamera.activities.SingleLineEditTextPreference
@@ -76,8 +76,8 @@
     <PreferenceCategory android:title="Gravação">
         <Preference
             android:key="recording_storage_uri"
-            android:title="Gravação Storage Location"
-            android:summary="Gravaçãos are saved to Movies/AndroidIPCamera on the internal storage. Tap to pick a different folder, for example on an SD card."
+            android:title="Local de armazenamento das gravações"
+            android:summary="As gravações são salvas em Movies/AndroidIPCamera no armazenamento interno. Toque para escolher outra pasta, por exemplo, em um cartão SD."
             android:persistent="true" />
         <Preference
             android:key="reset_recording_storage"
@@ -123,7 +123,7 @@
             android:title="Certificado TLS personalizado" android:summary="Selecionar seu próprio certificado" android:persistent="true" />
         <com.github.digitallyrefined.androidipcamera.activities.SenhaEditTextPreference
             android:key="certificate_password"
-            android:title="Certificate Senha"
+            android:title="Senha do certificado"
             android:summary="Senha opcional para o certificado TLS"
             android:persistent="true" />
         <Preference
@@ -136,7 +136,7 @@
     <PreferenceCategory android:title="Apoio">
         <CheckBoxPreference
             android:key="hide_sponsor"
-            android:title="Hide Apoio"
+            android:title="Ocultar apoio"
             android:summary="Já fiz uma doação"
             android:defaultValue="false" />
     </PreferenceCategory>

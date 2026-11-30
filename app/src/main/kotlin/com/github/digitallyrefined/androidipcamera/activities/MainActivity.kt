@@ -58,7 +58,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var backGestureCallback: OnBackPressedCallback
     private lateinit var sponsorButton: ImageButton
     private var isFullscreen = false
-    private lateinit var launchSplashLogo: View
+    private lateinit var launchSplash: View
+    private lateinit var launchSplashTitle: TextView
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -150,7 +151,8 @@ class MainActivity : AppCompatActivity() {
         // Initialize view binding first
         viewBinding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(viewBinding.root)
-        launchSplashLogo = findViewById(R.id.launchSplashLogo)
+        launchSplash = findViewById(R.id.launchSplash)
+        launchSplashTitle = findViewById(R.id.launchSplashTitle)
         startLaunchSplashAnimation()
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
@@ -279,34 +281,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Branded launch screen: the full PasCam IP logo is shown for about three seconds,
-     * with a restrained fade/scale entrance and exit. The streaming service can start
-     * underneath it, so the splash is purely visual and does not delay camera startup.
+     * Minimal branded launch screen: the PasCam IP name appears elegantly for about
+     * three seconds, then fades away to reveal the camera application underneath.
      */
     private fun startLaunchSplashAnimation() {
-        launchSplashLogo.alpha = 0f
-        launchSplashLogo.scaleX = 0.92f
-        launchSplashLogo.scaleY = 0.92f
+        launchSplash.alpha = 1f
+        launchSplashTitle.alpha = 0f
+        launchSplashTitle.translationY = 18f
 
-        launchSplashLogo.animate()
+        launchSplashTitle.animate()
             .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(550L)
+            .translationY(0f)
+            .setDuration(650L)
             .start()
 
-        launchSplashLogo.postDelayed({
+        launchSplash.postDelayed({
             if (isFinishing || isDestroyed) return@postDelayed
-            launchSplashLogo.animate()
+            launchSplash.animate()
                 .alpha(0f)
-                .scaleX(1.03f)
-                .scaleY(1.03f)
-                .setDuration(450L)
+                .setDuration(500L)
                 .withEndAction {
-                    launchSplashLogo.visibility = View.GONE
+                    launchSplash.visibility = View.GONE
                 }
                 .start()
-        }, 2550L)
+        }, 2500L)
     }
 
     /**

@@ -197,7 +197,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, SPONSOR_URL.toUri()))
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(this, "No web browser found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Nenhum navegador encontrado", Toast.LENGTH_SHORT).show()
             }
         }
         updateSponsorButtonVisibility()
@@ -426,9 +426,9 @@ class MainActivity : AppCompatActivity() {
                         putExtra(Intent.EXTRA_TEXT, urlToOpen)
                     }
                     try {
-                        startActivity(Intent.createChooser(send, "Share tunnel URL"))
+                        startActivity(Intent.createChooser(send, "Compartilhar URL do túnel"))
                     } catch (e: Exception) {
-                        Toast.makeText(this, "Could not share $urlToOpen", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Não foi possível compartilhar $urlToOpen", Toast.LENGTH_SHORT).show()
                     }
                 } else View.OnClickListener { onOpenTunnelTapped() }
             )
@@ -449,7 +449,7 @@ class MainActivity : AppCompatActivity() {
         if (!OpenTunnelController.isAvailable) {
             Toast.makeText(
                 this,
-                OpenTunnelController.unavailableReason ?: "OpenTunnel is unavailable on this build",
+                OpenTunnelController.unavailableReason ?: "OpenTunnel não está disponível nesta versão",
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -483,7 +483,7 @@ class MainActivity : AppCompatActivity() {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
             val channel = manager.getNotificationChannel("streaming_service_channel")
             if (channel != null && channel.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
-                Toast.makeText(this, "Notification permissions are required for the camera server to function", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "A permissão de notificações é necessária para o funcionamento do servidor da câmera", Toast.LENGTH_LONG).show()
                 exitApp()
             }
         }
@@ -536,10 +536,10 @@ class MainActivity : AppCompatActivity() {
         if (requestCode == REQUEST_CODE_PERMISSIONS) {
             if (allPermissionsGranted()) {
                 if (!hasAudioPermission()) {
-                    Toast.makeText(this, "Microphone permission denied audio streaming disabled", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Permissão do microfone negada; transmissão de áudio desativada", Toast.LENGTH_LONG).show()
                 }
                 if (!hasLocationPermission()) {
-                    Toast.makeText(this, "Location permission denied automatic night mode disabled", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Permissão de localização negada; modo noturno automático desativado", Toast.LENGTH_LONG).show()
                 }
                 startService()
             } else {
@@ -611,7 +611,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             runOnUiThread {
-                Toast.makeText(this, "Black screen, swipe back to exit", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Tela preta; deslize para voltar e sair", Toast.LENGTH_SHORT).show()
             }
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

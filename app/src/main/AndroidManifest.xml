@@ -30,8 +30,8 @@
     <application
         android:usesCleartextTraffic="true"
         android:label="@string/app_name"
-        android:icon="@drawable/pascam_ip_logo"
-        android:roundIcon="@drawable/pascam_ip_logo"
+        android:icon="@drawable/pascam_ip_logo_launcher"
+        android:roundIcon="@drawable/pascam_ip_logo_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.PasCamIP">
         <activity

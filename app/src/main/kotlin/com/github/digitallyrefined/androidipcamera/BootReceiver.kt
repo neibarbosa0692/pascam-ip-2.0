@@ -105,11 +105,11 @@ class BootReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Android IP Camera")
-            .setContentText("Tap to start streaming")
+            .setContentTitle("PasCam IP")
+            .setContentText("Toque para iniciar a transmissão")
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "Android requires the app to be opened before the camera and microphone can start. Tap to start streaming."
+                    "Android requires the app to be opened before the camera and microphone can start. Toque para iniciar a transmissão."
                 )
             )
             .setContentIntent(contentIntent)

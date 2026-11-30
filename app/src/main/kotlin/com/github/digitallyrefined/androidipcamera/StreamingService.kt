@@ -593,7 +593,7 @@ class StreamingService : LifecycleService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(this, MOTION_CHANNEL_ID)
             .setContentTitle("Movimento detectado")
-            .setContentText("PasCam IP saw movement")
+            .setContentText("PasCam IP detectou movimento")
             .setSmallIcon(R.drawable.ic_notification)
             .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             .setContentIntent(contentPI)
@@ -675,7 +675,7 @@ class StreamingService : LifecycleService() {
                 kotlinx.coroutines.delay(100)
                 initServer()
             } else launch(Dispatchers.Main) {
-                Toast.makeText(this@StreamingService, "Failed to generate certificate", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@StreamingService, "Falha ao gerar o certificado", Toast.LENGTH_LONG).show()
             }
         }
     }

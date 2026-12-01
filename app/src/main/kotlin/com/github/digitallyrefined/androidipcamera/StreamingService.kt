@@ -292,6 +292,8 @@ class StreamingService : LifecycleService() {
         const val ACTION_RESTART_CAMERA = "com.github.digitallyrefined.androidipcamera.RESTART_CAMERA"
         const val ACTION_UPDATE_IMAGE_SETTINGS = "com.github.digitallyrefined.androidipcamera.UPDATE_IMAGE_SETTINGS"
         const val ACTION_TOGGLE_TORCH = "com.github.digitallyrefined.androidipcamera.TOGGLE_TORCH"
+        const val ACTION_SELECT_CAMERA = "com.github.digitallyrefined.androidipcamera.SELECT_CAMERA"
+        const val EXTRA_CAMERA_ID = "camera_id"
         const val EXTRA_IMAGE_SETTING = "image_setting"
         const val EXTRA_IMAGE_BOOL = "image_bool"
         const val EXTRA_IMAGE_INT = "image_int"
@@ -322,6 +324,9 @@ class StreamingService : LifecycleService() {
             ACTION_RESTART_CAMERA -> if (ensureForegroundTypes()) restartCameraForSettings()
             ACTION_UPDATE_IMAGE_SETTINGS -> if (ensureForegroundTypes()) updateImageSetting(intent)
             ACTION_TOGGLE_TORCH -> if (ensureForegroundTypes()) toggleManualTorch()
+            ACTION_SELECT_CAMERA -> if (ensureForegroundTypes()) selectCameraFromUi(
+                intent.getStringExtra(EXTRA_CAMERA_ID)
+            )
             ACTION_OPEN_TUNNEL_REGISTER -> { registerOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_CONNECT -> { connectOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_DISCONNECT -> { disconnectOpenTunnel(); return START_STICKY }
@@ -2538,6 +2543,33 @@ class StreamingService : LifecycleService() {
 
             if (next) scheduleVerifyTorchRestored()
             else torchVerifyJob?.cancel()
+        }
+    }
+
+    private fun selectCameraFromUi(cameraId: String?) {
+        val value = cameraId?.trim().orEmpty()
+        if (value.isEmpty()) return
+
+        val target = resolveCamera(value) ?: return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val keepTorchOn = backend?.getTorch() == true ||
+            prefs.getString(PREF_CAMERA_TORCH, "off") == "on"
+
+        CameraLightMeter.reset()
+        selectCamera(target.first, target.second)
+
+        // Persist the exact camera selected by the user. This also keeps the selection
+        // available after the app/service is restarted.
+        prefs.edit {
+            putString(PREF_CAMERA_ID, camId())
+        }
+
+        launchMain {
+            awaitCameraSettled()
+            if (captureRunning) {
+                debouncedStartCamera(force = true)
+                if (keepTorchOn) backend?.setTorch(true)
+            }
         }
     }
 

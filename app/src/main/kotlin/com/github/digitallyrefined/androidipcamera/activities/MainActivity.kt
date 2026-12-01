@@ -546,7 +546,7 @@ class MainActivity : AppCompatActivity() {
                 androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle("Permissões necessárias")
                     .setMessage("As permissões da câmera e das notificações são necessárias para o funcionamento do servidor da câmera. Ative-as nas configurações do aplicativo.")
-                    .setPositiveButton("Settings") { _, _ ->
+                    .setPositiveButton("Configurações") { _, _ ->
                         val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                             data = android.net.Uri.fromParts("package", packageName, null)
                         }
@@ -568,7 +568,7 @@ class MainActivity : AppCompatActivity() {
             NetworkInterface.getNetworkInterfaces().toList().forEach { networkInterface ->
                 networkInterface.inetAddresses.toList().forEach { address ->
                     if (!address.isLoopbackAddress && address is Inet4Address) {
-                        return address.hostAddress ?: "unknown"
+                        return address.hostAddress ?: "desconhecido"
                     }
                 }
             }

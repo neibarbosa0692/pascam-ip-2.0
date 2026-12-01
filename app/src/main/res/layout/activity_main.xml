@@ -4,145 +4,191 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <androidx.camera.view.PreviewView
-        android:id="@+id/viewFinder"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent">
 
-    <View
-        android:id="@+id/topShade"
-        android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:background="@drawable/pascam_top_gradient"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <androidx.camera.view.PreviewView
+            android:id="@+id/viewFinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-    <TextView
-        android:id="@+id/appTitleText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/app_name"
-        android:textColor="@color/pascam_white"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.06"
-        android:shadowColor="#99000000"
-        android:shadowDx="0"
-        android:shadowDy="2"
-        android:shadowRadius="5"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <TextView
-        android:id="@+id/noClientMessage"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="24dp"
-        android:gravity="center"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:text="@string/no_clients_message"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:background="@drawable/pascam_status_background"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <ImageButton
-        android:id="@+id/sponsorButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
-        android:background="@android:color/transparent"
-        android:src="@drawable/ic_sponsor"
-        android:contentDescription="@string/sponsor"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <LinearLayout
-        android:id="@+id/topRightButtonBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_margin="16dp"
-        android:gravity="end"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-        <ImageButton
-            android:id="@+id/settingsButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/pascam_control_button"
-            android:src="@android:drawable/ic_menu_preferences"
-            android:contentDescription="@string/settings" />
-        <ImageButton
-            android:id="@+id/hidePreviewButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/pascam_control_button"
-            android:src="@android:drawable/ic_menu_view"
-            android:contentDescription="@string/toggle_preview" />
-        <ImageButton
-            android:id="@+id/helpButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/pascam_control_button"
-            android:src="@android:drawable/ic_menu_help"
-            android:contentDescription="@string/help" />
-        <ImageButton
-            android:id="@+id/exitButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/pascam_control_button"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            android:contentDescription="@string/exit_app" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/urlBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:layout_marginStart="16dp"
-        android:orientation="vertical"
-        android:gravity="start"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        <View
+            android:id="@+id/topShade"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="@drawable/pascam_top_gradient"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/ipAddressText"
+            android:id="@+id/appTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/pascam_info_background"
-            android:padding="10dp" />
+            android:layout_marginTop="16dp"
+            android:text="@string/app_name"
+            android:textColor="@color/pascam_white"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="5"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/openTunnelText"
+            android:id="@+id/appSubtitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="16sp"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/pascam_info_background"
-            android:padding="10dp"
-            android:visibility="gone" />
-    </LinearLayout>
+            android:layout_marginTop="3dp"
+            android:text="@string/app_subtitle"
+            android:textColor="#CCFFFFFF"
+            android:textSize="11sp"
+            android:letterSpacing="0.12"
+            android:textAllCaps="true"
+            android:shadowColor="#99000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            app:layout_constraintTop_toBottomOf="@id/appTitleText"
+            app:layout_constraintStart_toStartOf="@id/appTitleText"
+            app:layout_constraintEnd_toEndOf="@id/appTitleText" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <View
+            android:id="@+id/appTitleAccent"
+            android:layout_width="42dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="7dp"
+            android:background="@color/pascam_cyan"
+            app:layout_constraintTop_toBottomOf="@id/appSubtitleText"
+            app:layout_constraintStart_toStartOf="@id/appSubtitleText"
+            app:layout_constraintEnd_toEndOf="@id/appSubtitleText" />
+
+        <TextView
+            android:id="@+id/noClientMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="28dp"
+            android:layout_marginEnd="28dp"
+            android:gravity="center"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:text="@string/no_clients_message"
+            android:textColor="@color/pascam_white"
+            android:textSize="17sp"
+            android:lineSpacingExtra="3dp"
+            android:background="@drawable/pascam_status_background"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <ImageButton
+            android:id="@+id/sponsorButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_margin="16dp"
+            android:background="@android:color/transparent"
+            android:src="@drawable/ic_sponsor"
+            android:contentDescription="@string/sponsor"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/topRightButtonBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:gravity="end"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ImageButton
+                android:id="@+id/settingsButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/pascam_control_button"
+                android:src="@android:drawable/ic_menu_preferences"
+                android:tint="@color/pascam_white"
+                android:contentDescription="@string/settings" />
+
+            <ImageButton
+                android:id="@+id/hidePreviewButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/pascam_control_button"
+                android:src="@android:drawable/ic_menu_view"
+                android:tint="@color/pascam_white"
+                android:contentDescription="@string/toggle_preview" />
+
+            <ImageButton
+                android:id="@+id/helpButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/pascam_control_button"
+                android:src="@android:drawable/ic_menu_help"
+                android:tint="@color/pascam_white"
+                android:contentDescription="@string/help" />
+
+            <ImageButton
+                android:id="@+id/exitButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/pascam_control_button"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:tint="@color/pascam_white"
+                android:contentDescription="@string/exit_app" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/urlBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="18dp"
+            android:gravity="start"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/ipAddressText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/pascam_info_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:textSize="15sp"
+                android:textColor="@color/pascam_white" />
+
+            <TextView
+                android:id="@+id/openTunnelText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/pascam_info_background"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:textSize="15sp"
+                android:textColor="@color/pascam_white"
+                android:visibility="gone" />
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
         android:id="@+id/launchSplash"

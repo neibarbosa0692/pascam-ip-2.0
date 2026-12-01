@@ -399,7 +399,7 @@ class MainActivity : AppCompatActivity() {
                 setup = !status.busy
             }
             !status.registered -> {
-                text = "Tap to setup optional remote access"
+                text = "Toque para configurar o acesso remoto opcional"
                 setup = true
             }
             else -> {
@@ -544,8 +544,8 @@ class MainActivity : AppCompatActivity() {
                 startService()
             } else {
                 androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Permissions Required")
-                    .setMessage("Camera and notification permissions are required for the camera server to function. Please enable them in App Settings.")
+                    .setTitle("Permissões necessárias")
+                    .setMessage("As permissões da câmera e das notificações são necessárias para o funcionamento do servidor da câmera. Ative-as nas configurações do aplicativo.")
                     .setPositiveButton("Settings") { _, _ ->
                         val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                             data = android.net.Uri.fromParts("package", packageName, null)

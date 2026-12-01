@@ -25,6 +25,50 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="Vídeo e transmissão">
+
+        <ListPreference
+            android:key="stream_res"
+            android:title="Resolução do vídeo"
+            android:summary="Resolução usada pela transmissão H.264 e MJPEG"
+            android:defaultValue="auto"
+            android:entries="@array/stream_resolution_entries"
+            android:entryValues="@array/stream_resolution_values" />
+
+        <ListPreference
+            android:key="stream_fps"
+            android:title="Taxa de quadros (FPS)"
+            android:summary="Quantidade de quadros por segundo da transmissão"
+            android:defaultValue="30"
+            android:entries="@array/stream_fps_entries"
+            android:entryValues="@array/stream_fps_values" />
+
+        <ListPreference
+            android:key="stream_bitrate"
+            android:title="Bitrate H.264"
+            android:summary="Taxa de bits do vídeo H.264; automático recomenda um valor conforme resolução e FPS"
+            android:defaultValue="auto"
+            android:entries="@array/stream_bitrate_entries"
+            android:entryValues="@array/stream_bitrate_values" />
+
+        <ListPreference
+            android:key="stream_bitrate_mode"
+            android:title="Modo do bitrate"
+            android:summary="Controle de taxa usado pelo encoder H.264"
+            android:defaultValue="vbr"
+            android:entries="@array/stream_bitrate_mode_entries"
+            android:entryValues="@array/stream_bitrate_mode_values" />
+
+        <ListPreference
+            android:key="stream_keyframe_interval"
+            android:title="Intervalo de keyframe"
+            android:summary="Intervalo entre quadros-chave do H.264"
+            android:defaultValue="1"
+            android:entries="@array/stream_keyframe_entries"
+            android:entryValues="@array/stream_keyframe_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="Acesso e segurança">
 
         <CheckBoxPreference

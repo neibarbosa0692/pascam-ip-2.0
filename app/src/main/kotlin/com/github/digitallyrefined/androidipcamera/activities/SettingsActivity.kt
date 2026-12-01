@@ -233,6 +233,33 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
 
+            findPreference<androidx.preference.CheckBoxPreference>("camera_mirror")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    sendImageSetting("mirror", newValue as Boolean)
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("camera_rotation")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val angle = newValue.toString().toIntOrNull()
+                        ?.takeIf { it in listOf(0, 90, 180, 270) }
+                        ?: return@setOnPreferenceChangeListener false
+                    sendImageSetting("rotate", angle)
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("stream_denoise")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val level = newValue.toString().toIntOrNull()
+                        ?.takeIf { it in 0..100 }
+                        ?: return@setOnPreferenceChangeListener false
+                    sendImageSetting("denoise", level)
+                    true
+                }
+            }
+
             // Configure main video/transmission preferences. These keys are already consumed
             // by StreamingService, so the settings screen only exposes the existing pipeline.
             findPreference<androidx.preference.ListPreference>("stream_res")?.apply {
@@ -942,6 +969,18 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun isRtspEnabled(): Boolean =
             preferenceManager.sharedPreferences?.getBoolean(RtspServer.PREF_ENABLED, false) == true
+
+        private fun sendImageSetting(type: String, value: Any) {
+            val intent = Intent(requireContext(), StreamingService::class.java).apply {
+                action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
+                putExtra(StreamingService.EXTRA_IMAGE_SETTING, type)
+                when (value) {
+                    is Boolean -> putExtra(StreamingService.EXTRA_IMAGE_BOOL, value)
+                    is Int -> putExtra(StreamingService.EXTRA_IMAGE_INT, value)
+                }
+            }
+            requireContext().startService(intent)
+        }
 
         private fun restartCameraForVideoSettings() {
             requireContext().startService(

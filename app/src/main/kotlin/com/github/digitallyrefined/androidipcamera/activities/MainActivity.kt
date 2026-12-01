@@ -195,6 +195,10 @@ class MainActivity : AppCompatActivity() {
         showNoClientMessage(true)
         updateIpAddressText()
 
+        findViewById<ImageButton>(R.id.torchButton).setOnClickListener {
+            toggleTorch()
+        }
+
         findViewById<ImageButton>(R.id.settingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -206,6 +210,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.exitButton).setOnClickListener {
             exitApp()
         }
+    }
+
+    private fun toggleTorch() {
+        val intent = Intent(this, StreamingService::class.java).apply {
+            action = StreamingService.ACTION_TOGGLE_TORCH
+        }
+        ContextCompat.startForegroundService(this, intent)
     }
 
     private fun startService() {

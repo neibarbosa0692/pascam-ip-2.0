@@ -290,6 +290,10 @@ class StreamingService : LifecycleService() {
         const val ACTION_RESTART_NOTIFICATION = "com.github.digitallyrefined.androidipcamera.RESTART_NOTIFICATION"
         const val ACTION_RESTART_SERVER = "com.github.digitallyrefined.androidipcamera.RESTART_SERVER"
         const val ACTION_RESTART_CAMERA = "com.github.digitallyrefined.androidipcamera.RESTART_CAMERA"
+        const val ACTION_UPDATE_IMAGE_SETTINGS = "com.github.digitallyrefined.androidipcamera.UPDATE_IMAGE_SETTINGS"
+        const val EXTRA_IMAGE_SETTING = "image_setting"
+        const val EXTRA_IMAGE_BOOL = "image_bool"
+        const val EXTRA_IMAGE_INT = "image_int"
         const val ACTION_START_SERVER = "com.github.digitallyrefined.androidipcamera.START_SERVER"
         const val ACTION_OPEN_TUNNEL_REGISTER = "com.github.digitallyrefined.androidipcamera.OPEN_TUNNEL_REGISTER"
         const val ACTION_OPEN_TUNNEL_CONNECT = "com.github.digitallyrefined.androidipcamera.OPEN_TUNNEL_CONNECT"
@@ -315,6 +319,7 @@ class StreamingService : LifecycleService() {
                 if (!startForegroundService()) { stopSelf(); return START_NOT_STICKY }
             ACTION_RESTART_SERVER -> if (ensureForegroundTypes()) restartServer()
             ACTION_RESTART_CAMERA -> if (ensureForegroundTypes()) restartCameraForSettings()
+            ACTION_UPDATE_IMAGE_SETTINGS -> if (ensureForegroundTypes()) updateImageSetting(intent)
             ACTION_OPEN_TUNNEL_REGISTER -> { registerOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_CONNECT -> { connectOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_DISCONNECT -> { disconnectOpenTunnel(); return START_STICKY }
@@ -337,6 +342,40 @@ class StreamingService : LifecycleService() {
     private fun handleStopService() {
         sendBroadcast(Intent("com.github.digitallyrefined.androidipcamera.CLOSE_APP").setPackage(packageName))
         stopForeground(true); stopSelf()
+    }
+
+    private fun updateImageSetting(intent: Intent) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        when (intent.getStringExtra(EXTRA_IMAGE_SETTING)) {
+            "mirror" -> {
+                val enabled = intent.getBooleanExtra(EXTRA_IMAGE_BOOL, false)
+                val id = camId()
+                prefs.edit {
+                    putString("mirror_$id", enabled.toString())
+                }
+                glPipe?.mirror = enabled
+                cameraXGlPipe?.mirror = enabled
+            }
+            "rotate" -> {
+                val angle = intent.getIntExtra(EXTRA_IMAGE_INT, 0)
+                    .let { ((it % 360) + 360) % 360 }
+                val id = camId()
+                prefs.edit { putInt("camera_rotate_$id", angle) }
+                val q = quantizedRotation(angle)
+                glPipe?.rotation = q
+                cameraXGlPipe?.rotation = q
+                if (localRecorder?.isRecording != true) debouncedStartCamera(force = true)
+            }
+            "denoise" -> {
+                val level = intent.getIntExtra(EXTRA_IMAGE_INT, 0).coerceIn(
+                    NoiseReduction.MIN_LEVEL, NoiseReduction.MAX_LEVEL
+                )
+                prefs.edit { putString(NoiseReduction.PREF, level.toString()) }
+                val strength = NoiseReduction.strength(level)
+                glPipe?.denoise = strength
+                cameraXGlPipe?.denoise = strength
+            }
+        }
     }
 
     private fun restartCameraForSettings() {

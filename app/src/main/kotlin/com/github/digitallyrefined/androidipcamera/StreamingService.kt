@@ -712,12 +712,24 @@ class StreamingService : LifecycleService() {
         val id = camId()
         val physicalId = id.substringAfter(':', id)
         prefs.edit {
-            putString("zoom_$id", String.format(Locale.US, "%.1f", value))
+            putString("zoom_$id", String.format(Locale.US, "%.2f", value))
             if (physicalId.isNotBlank() && physicalId != id) {
-                putString("zoom_$physicalId", String.format(Locale.US, "%.1f", value))
+                putString("zoom_$physicalId", String.format(Locale.US, "%.2f", value))
             }
         }
-        backend?.setZoom(value)
+
+        val activeBackend = backend
+        if (activeBackend != null && captureRunning) {
+            activeBackend.setZoom(value)
+            return
+        }
+
+        // The preview can be visible while the backend is still being rebound.
+        // Apply the latest slider value as soon as that camera session is ready.
+        launchMain {
+            startCameraIfNeeded()
+            backend?.setZoom(value)
+        }
     }
 
     fun isCameraRunning() = captureRunning

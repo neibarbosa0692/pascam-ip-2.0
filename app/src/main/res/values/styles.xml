@@ -8,5 +8,12 @@
 
     <!-- Settings follows the system light/dark setting (DayNight), while the rest of the
          app keeps its fixed light theme. -->
-    <style name="Theme.PasCamIP.Settings" parent="Theme.MaterialComponents.DayNight.DarkActionBar.Bridge" />
+    <style name="Theme.PasCamIP.Settings" parent="Theme.MaterialComponents.DayNight.DarkActionBar.Bridge">
+        <item name="colorPrimary">@color/pascam_blue</item>
+        <item name="colorPrimaryDark">@color/pascam_blue_dark</item>
+        <item name="colorAccent">@color/pascam_cyan</item>
+        <item name="android:statusBarColor">@color/pascam_blue_dark</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

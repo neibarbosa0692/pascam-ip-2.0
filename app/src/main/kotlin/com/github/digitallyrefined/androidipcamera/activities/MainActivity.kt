@@ -56,7 +56,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var openTunnelText: TextView
     private var openTunnelPollJob: Job? = null
     private lateinit var backGestureCallback: OnBackPressedCallback
-    private lateinit var sponsorButton: ImageButton
     private var isFullscreen = false
     private lateinit var launchSplash: View
     private lateinit var launchSplashTitle: TextView
@@ -192,26 +191,12 @@ class MainActivity : AppCompatActivity() {
         showNoClientMessage(true)
         updateIpAddressText()
 
-        sponsorButton = findViewById(R.id.sponsorButton)
-        sponsorButton.setOnClickListener {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, SPONSOR_URL.toUri()))
-            } catch (e: ActivityNotFoundException) {
-                Toast.makeText(this, "Nenhum navegador encontrado", Toast.LENGTH_SHORT).show()
-            }
-        }
-        updateSponsorButtonVisibility()
-
         findViewById<ImageButton>(R.id.settingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
         findViewById<ImageButton>(R.id.hidePreviewButton).setOnClickListener {
             hideShowPreview()
-        }
-
-        findViewById<ImageButton>(R.id.helpButton).setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, "https://ip-cam.app".toUri()))
         }
 
         findViewById<ImageButton>(R.id.exitButton).setOnClickListener {
@@ -246,15 +231,6 @@ class MainActivity : AppCompatActivity() {
         checkNotificationChannelEnabled()
         // Re-apply the bar visibility: a returning activity or dialog may have restored them.
         setFullscreen(userHiddenPreview)
-        updateSponsorButtonVisibility()
-    }
-
-    /** The sponsor button is opt-out through the "Hide Sponsor" settings checkbox. */
-    private fun updateSponsorButtonVisibility() {
-        val hidden = PreferenceManager.getDefaultSharedPreferences(this)
-            .getBoolean(PREF_HIDE_SPONSOR, false)
-        sponsorButton.visibility =
-            if (hidden || userHiddenPreview) View.GONE else View.VISIBLE
     }
 
     /**
@@ -585,7 +561,6 @@ class MainActivity : AppCompatActivity() {
         val urlBar = findViewById<View>(R.id.urlBar)
         val settingsButton = findViewById<ImageButton>(R.id.settingsButton)
         val hidePreviewButton = findViewById<ImageButton>(R.id.hidePreviewButton)
-        val helpButton = findViewById<ImageButton>(R.id.helpButton)
         val exitButton = findViewById<ImageButton>(R.id.exitButton)
 
         if (!userHiddenPreview) {
@@ -596,11 +571,9 @@ class MainActivity : AppCompatActivity() {
             viewFinder.visibility = View.INVISIBLE
             ipAddressText.visibility = View.GONE
             urlBar.visibility = View.GONE
-            sponsorButton.visibility = View.GONE
             settingsButton.visibility = View.GONE
             noClientMessage.visibility = View.GONE
             hidePreviewButton.visibility = View.GONE
-            helpButton.visibility = View.GONE
             exitButton.visibility = View.GONE
             rootView.setBackgroundColor(android.graphics.Color.BLACK)
             userHiddenPreview = true
@@ -622,7 +595,6 @@ class MainActivity : AppCompatActivity() {
             urlBar.visibility = View.VISIBLE
             settingsButton.visibility = View.VISIBLE
             hidePreviewButton.visibility = View.VISIBLE
-            helpButton.visibility = View.VISIBLE
             exitButton.visibility = View.VISIBLE
             updateOpenTunnelText()
 
@@ -635,7 +607,6 @@ class MainActivity : AppCompatActivity() {
 
             userHiddenPreview = false
             backGestureCallback.isEnabled = false
-            updateSponsorButtonVisibility()
 
             if (isBound) {
                 if (hasClients) {
@@ -678,8 +649,6 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val REQUEST_CODE_PERMISSIONS = 10
-        private const val PREF_HIDE_SPONSOR = "hide_sponsor"
-        private const val SPONSOR_URL = "https://github.com/sponsors/DigitallyRefined"
         private val REQUIRED_PERMISSIONS = when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
                 Manifest.permission.CAMERA,

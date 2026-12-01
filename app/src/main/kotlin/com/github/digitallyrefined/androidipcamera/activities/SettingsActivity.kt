@@ -2,6 +2,8 @@ package com.github.digitallyrefined.androidipcamera.activities
 
 import android.app.Activity
 import android.content.Intent
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -239,6 +241,8 @@ class SettingsActivity : AppCompatActivity() {
                     true
                 }
             }
+
+            setupCameraSelectionPreference()
 
             findPreference<androidx.preference.ListPreference>("camera_rotation")?.apply {
                 setOnPreferenceChangeListener { _, newValue ->
@@ -969,6 +973,71 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun isRtspEnabled(): Boolean =
             preferenceManager.sharedPreferences?.getBoolean(RtspServer.PREF_ENABLED, false) == true
+
+        private fun setupCameraSelectionPreference() {
+            val preference = findPreference<androidx.preference.ListPreference>("camera_selection")
+                ?: return
+
+            val cameraManager = requireContext().getSystemService(CameraManager::class.java)
+            val entries = mutableListOf<String>()
+            val values = mutableListOf<String>()
+
+            try {
+                val backIds = mutableListOf<String>()
+                val frontIds = mutableListOf<String>()
+                val externalIds = mutableListOf<String>()
+
+                for (id in cameraManager.cameraIdList) {
+                    val characteristics = cameraManager.getCameraCharacteristics(id)
+                    when (characteristics.get(CameraCharacteristics.LENS_FACING)) {
+                        CameraCharacteristics.LENS_FACING_BACK -> backIds += id
+                        CameraCharacteristics.LENS_FACING_FRONT -> frontIds += id
+                        CameraCharacteristics.LENS_FACING_EXTERNAL -> externalIds += id
+                    }
+                }
+
+                fun addGroup(ids: List<String>, label: String) {
+                    ids.forEachIndexed { index, id ->
+                        val suffix = if (ids.size == 1) "" else " " + (index + 1)
+                        entries += label + suffix
+                        values += id
+                    }
+                }
+
+                addGroup(backIds, "Traseira")
+                addGroup(frontIds, "Frontal")
+                addGroup(externalIds, "Externa")
+
+                if (values.isEmpty()) return
+
+                preference.entries = entries.toTypedArray()
+                preference.entryValues = values.toTypedArray()
+
+                val prefs = preferenceManager.sharedPreferences
+                val saved = prefs?.getString("camera_id", null)
+                preference.value = if (saved in values) saved else values.firstOrNull()
+                preference.summaryProvider =
+                    Preference.SummaryProvider<androidx.preference.ListPreference> {
+                        it.entry ?: "Câmera padrão"
+                    }
+
+                preference.setOnPreferenceChangeListener { _, newValue ->
+                    val cameraId = newValue.toString()
+                    if (cameraId !in values) return@setOnPreferenceChangeListener false
+
+                    requireContext().startService(
+                        Intent(requireContext(), StreamingService::class.java).apply {
+                            action = StreamingService.ACTION_SELECT_CAMERA
+                            putExtra(StreamingService.EXTRA_CAMERA_ID, cameraId)
+                        }
+                    )
+                    true
+                }
+            } catch (_: Exception) {
+                preference.isEnabled = false
+                preference.summary = "Não foi possível listar as câmeras disponíveis"
+            }
+        }
 
         private fun sendImageSetting(type: String, value: Any) {
             val intent = Intent(requireContext(), StreamingService::class.java).apply {

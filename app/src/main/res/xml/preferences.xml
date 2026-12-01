@@ -13,7 +13,7 @@
             android:title="Usuário"
             android:summary="Não definido"
             android:defaultValue="" />
-        <com.github.digitallyrefined.androidipcamera.activities.SenhaEditTextPreference
+        <com.github.digitallyrefined.androidipcamera.activities.PasswordEditTextPreference
             android:key="password"
             android:title="Senha"
             android:summary="Não definido"

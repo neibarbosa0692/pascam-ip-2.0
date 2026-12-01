@@ -87,7 +87,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/pascam_control_button"
-                android:src="@android:drawable/ic_menu_preferences"
+                android:src="@drawable/ic_pascam_settings"
                 android:tint="@color/pascam_white"
                 android:contentDescription="@string/settings" />
 
@@ -97,7 +97,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/pascam_control_button"
-                android:src="@android:drawable/ic_menu_view"
+                android:src="@drawable/ic_pascam_eye"
                 android:tint="@color/pascam_white"
                 android:contentDescription="@string/toggle_preview" />
 
@@ -109,7 +109,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/pascam_control_button"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:src="@drawable/ic_pascam_close"
                 android:tint="@color/pascam_white"
                 android:contentDescription="@string/exit_app" />
         </LinearLayout>

@@ -71,6 +71,12 @@
     <PreferenceCategory
         android:title="Imagem da câmera">
 
+        <ListPreference
+            android:key="camera_selection"
+            android:title="Câmera"
+            android:summary="Selecionar a câmera usada pelo PasCam IP"
+            android:persistent="false" />
+
         <CheckBoxPreference
             android:key="camera_mirror"
             android:title="Espelhar imagem"

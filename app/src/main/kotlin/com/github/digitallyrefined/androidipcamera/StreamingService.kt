@@ -783,7 +783,7 @@ class StreamingService : LifecycleService() {
                 "127.0.0.1:${bridge.port}"
             } catch (e: Exception) {
                 Log.e(TAG, "OpenTunnel local TLS bridge failed", e)
-                toastOnMain("OpenTunnel could not reach the local HTTPS server: ${e.message}")
+                toastOnMain("O OpenTunnel não conseguiu acessar o servidor HTTPS local: ${e.message}")
                 null
             }
         }

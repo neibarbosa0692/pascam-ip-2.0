@@ -305,7 +305,7 @@ class StreamingServerHelper(
 
         // Show toast when starting server
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(context, "Server starting...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Iniciando servidor...", Toast.LENGTH_SHORT).show()
         }
 
         // Stop existing server BEFORE creating new one (outside the coroutine)
@@ -377,7 +377,7 @@ class StreamingServerHelper(
                   } catch (e: Exception) {
                       Handler(Looper.getMainLooper()).post {
                           onLog("CRITICAL: Failed to create server: ${e.message}")
-                          Toast.makeText(context, "Failed to start server: ${e.message}", Toast.LENGTH_LONG).show()
+                          Toast.makeText(context, "Falha ao iniciar o servidor: ${e.message}", Toast.LENGTH_LONG).show()
                       }
                       return@launch
                   }
@@ -398,7 +398,7 @@ class StreamingServerHelper(
                       if (generation == serverGeneration) isStarting = false
                   }
                   Handler(Looper.getMainLooper()).post {
-                      Toast.makeText(context, "Server started", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(context, "Servidor iniciado", Toast.LENGTH_SHORT).show()
                   }
                   var lastConnectionCleanupMs = 0L
                   while (isActive && !Thread.currentThread().isInterrupted) {

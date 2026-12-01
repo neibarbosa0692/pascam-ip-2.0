@@ -29,27 +29,27 @@ data class OpenTunnelStatus(
      */
     fun progressText(): String {
         if (!registered && state == STATE_IDLE) {
-            return "Tap to setup optional remote access"
+            return "Toque para configurar o acesso remoto opcional"
         }
         return when (state) {
             STATE_PROVISIONING -> when (stage) {
-                "starting", "creating_tunnel" -> "OpenTunnel: creating tunnel…"
-                "generating_certificate" -> "OpenTunnel: generating certificate key…"
-                "resuming_certificate" -> "OpenTunnel: resuming certificate…"
-                "requesting_certificate" -> "OpenTunnel: requesting certificate…"
-                "waiting_certificate" -> "OpenTunnel: waiting for certificate…"
-                "saving_identity" -> "OpenTunnel: saving identity…"
-                "checking" -> "OpenTunnel: checking registration…"
-                "connecting" -> "OpenTunnel: connecting…"
+                "starting", "creating_tunnel" -> "OpenTunnel: criando túnel…"
+                "generating_certificate" -> "OpenTunnel: gerando chave do certificado…"
+                "resuming_certificate" -> "OpenTunnel: retomando certificado…"
+                "requesting_certificate" -> "OpenTunnel: solicitando certificado…"
+                "waiting_certificate" -> "OpenTunnel: aguardando certificado…"
+                "saving_identity" -> "OpenTunnel: salvando identidade…"
+                "checking" -> "OpenTunnel: verificando registro…"
+                "connecting" -> "OpenTunnel: conectando…"
                 else -> "OpenTunnel: setting up…"
             }
             STATE_CONNECTING -> "OpenTunnel: connecting…"
-            STATE_RECONNECTING -> "OpenTunnel: reconnecting…"
-            STATE_CONNECTED -> "OpenTunnel: connected"
-            STATE_WAITING_ROUTES -> "OpenTunnel: waiting for a route…"
-            STATE_FORGETTING -> "OpenTunnel: disconnecting…"
-            STATE_STOPPED -> error?.let { "OpenTunnel: $it" } ?: "OpenTunnel: stopped"
-            else -> if (registered) "OpenTunnel: not connected" else "Tap to setup optional remote access"
+            STATE_RECONNECTING -> "OpenTunnel: reconectando…"
+            STATE_CONNECTED -> "OpenTunnel: conectado"
+            STATE_WAITING_ROUTES -> "OpenTunnel: aguardando uma rota…"
+            STATE_FORGETTING -> "OpenTunnel: desconectando…"
+            STATE_STOPPED -> error?.let { "OpenTunnel: $it" } ?: "OpenTunnel: parado"
+            else -> if (registered) "OpenTunnel: não conectado" else "Tap to setup optional remote access"
         }
     }
 

@@ -62,13 +62,13 @@ object OpenTunnelConfig {
     fun credentialsProblem(context: Context): String? {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (!prefs.getBoolean("enable_auth", true)) {
-            return "Enable Authentication before using OpenTunnel: its URL is public"
+            return "Ative a autenticação antes de usar o OpenTunnel: a URL dele é pública"
         }
         val secure = SecureStorage(context)
         val username = secure.getSecureString(SecureStorage.KEY_USERNAME, "")?.trim().orEmpty()
         val password = secure.getSecureString(SecureStorage.KEY_PASSWORD, "")?.trim().orEmpty()
         if (username.isEmpty() || password.isEmpty()) {
-            return "Set a username and password in Settings before using OpenTunnel"
+            return "Defina um usuário e uma senha em Configurações antes de usar o OpenTunnel"
         }
         return null
     }

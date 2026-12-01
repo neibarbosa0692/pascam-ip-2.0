@@ -369,33 +369,42 @@ class MainActivity : AppCompatActivity() {
         zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val value = progress.coerceAtLeast(100)
-                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 100f)
-                if (fromUser) {
-                    queueZoomToService(value)
-                }
+                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.2fx", value / 100f)
+                if (fromUser) queueZoomToService(value)
             }
+
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                queueZoomToService(seekBar?.progress ?: pendingZoomValue)
+                queueZoomToService(seekBar?.progress ?: pendingZoomValue, immediate = true)
             }
         })
     }
 
-    private fun sendZoomToService(value: Int) {
-        val clamped = value.coerceIn(10, zoomSeekBar.max)
-        val ratio = clamped / 10f
+    private fun queueZoomToService(value: Int, immediate: Boolean = false) {
+        pendingZoomValue = value.coerceIn(100, zoomSeekBar.max)
+        zoomHandler.removeCallbacks(zoomSendRunnable)
+        if (immediate) {
+            sendZoomToServiceNow(pendingZoomValue)
+        } else {
+            // Coalesce rapid SeekBar callbacks to roughly one camera command per frame.
+            zoomHandler.postDelayed(zoomSendRunnable, 16L)
+        }
+    }
+
+    private fun sendZoomToServiceNow(value: Int) {
+        val ratio = value.coerceIn(100, zoomSeekBar.max) / 100f
         if (isBound && streamingService != null) {
             streamingService?.setLiveZoom(ratio)
-        } else {
-            // Fallback only when the activity is not yet bound. During normal operation
-            // this path is never used, so dragging the slider does not restart the service.
-            val intent = Intent(this, StreamingService::class.java).apply {
-                action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
-                putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
-                putExtra(StreamingService.EXTRA_IMAGE_INT, clamped)
-            }
-            ContextCompat.startForegroundService(this, intent)
+            return
         }
+
+        val intent = Intent(this, StreamingService::class.java).apply {
+            action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
+            putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
+            putExtra(StreamingService.EXTRA_IMAGE_INT, value.coerceIn(100, zoomSeekBar.max))
+        }
+        ContextCompat.startForegroundService(this, intent)
     }
 
     private fun updateZoomControl() {

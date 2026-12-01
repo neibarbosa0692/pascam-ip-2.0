@@ -77,6 +77,16 @@
             android:summary="Selecionar a câmera usada pelo PasCam IP"
             android:persistent="false" />
 
+        <androidx.preference.SeekBarPreference
+            android:key="camera_zoom"
+            android:title="Zoom"
+            android:summary="Zoom: 1.0x"
+            android:min="10"
+            android:max="100"
+            android:defaultValue="10"
+            android:showSeekBarValue="true"
+            android:persistent="false" />
+
         <CheckBoxPreference
             android:key="camera_mirror"
             android:title="Espelhar imagem"

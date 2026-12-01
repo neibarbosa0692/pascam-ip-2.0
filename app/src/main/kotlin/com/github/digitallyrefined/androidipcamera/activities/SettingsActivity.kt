@@ -95,9 +95,9 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<androidx.preference.CheckBoxPreference>("start_on_boot")?.apply {
                 summaryProvider = Preference.SummaryProvider<androidx.preference.CheckBoxPreference> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && it.isChecked) {
-                        "⚠️ Warning: Android 14+ does not let the camera or microphone start automatically after boot. A notification will be shown to open the app so streaming can start."
+                        "⚠️ Atenção: o Android 14+ não permite iniciar a câmera ou o microfone automaticamente após a inicialização. Uma notificação será exibida para abrir o aplicativo e iniciar a transmissão."
                     } else {
-                        "Auto start on Android 13 and older. On Android 14+ a notification will be shown"
+                        "Início automático no Android 13 ou anterior. No Android 14+ uma notificação será exibida"
                     }
                 }
             }
@@ -170,7 +170,7 @@ class SettingsActivity : AppCompatActivity() {
                 val currentUsername =
                     secureStorage.getSecureString(SecureStorage.KEY_USERNAME, "") ?: ""
                 text = currentUsername
-                summary = if (currentUsername.isBlank()) "Not set" else currentUsername
+                summary = if (currentUsername.isBlank()) "Não definido" else currentUsername
 
                 setOnPreferenceChangeListener { _, newValue ->
                     val username = newValue.toString()
@@ -182,7 +182,7 @@ class SettingsActivity : AppCompatActivity() {
                     }
                     // Store securely (empty string means use default)
                     secureStorage.putSecureString(SecureStorage.KEY_USERNAME, username)
-                    summary = if (username.isBlank()) "Not set" else username
+                    summary = if (username.isBlank()) "Não definido" else username
                     // Restart server when username changes
                     restartStreamingServer()
                     true
@@ -195,7 +195,7 @@ class SettingsActivity : AppCompatActivity() {
                 summary = if (
                     (secureStorage.getSecureString(SecureStorage.KEY_PASSWORD, "") ?: "").isEmpty()
                 ) {
-                    "Not set"
+                    "Não definido"
                 } else {
                     "***"
                 }
@@ -203,7 +203,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Do not show the existing password when editing
                 setOnBindEditTextListener { editText ->
                     editText.text = null
-                    editText.hint = "Enter new password"
+                    editText.hint = "Digite uma nova senha"
                 }
 
                 setOnPreferenceChangeListener { _, newValue ->
@@ -258,7 +258,7 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.makeText(requireContext(), "A porta já está sendo usada pelo servidor ONVIF", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
-                    summary = "Port $port"
+                    summary = "Porta $port"
                     restartStreamingServer()
                     true
                 }
@@ -273,7 +273,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Migrates IP addresses saved by older versions to the matching interface name.
                 value = ListenInterface.value(requireContext())
                 summaryProvider = Preference.SummaryProvider<androidx.preference.ListPreference> {
-                    it.entry ?: "All interfaces"
+                    it.entry ?: "Todas as interfaces"
                 }
                 setOnPreferenceChangeListener { _, newValue ->
                     if (newValue.toString() !in entryValues) {
@@ -290,7 +290,7 @@ class SettingsActivity : AppCompatActivity() {
                 setRtspOptionsVisible(isChecked)
                 setOnvifOptionsVisible(isChecked)
                 summaryProvider = Preference.SummaryProvider<androidx.preference.CheckBoxPreference> {
-                    "Serve the camera at ${if (TlsHelper.isEnabled(requireContext())) "rtsps" else "rtsp"}://[ip_address]:[port]/live (H.264 video, AAC audio) and enable ONVIF discovery/control for VLC, Frigate, NVRs and Home Assistant, using the same username and password"
+                    "Disponibiliza a câmera em ${if (TlsHelper.isEnabled(requireContext())) "rtsps" else "rtsp"}://[ip_address]:[port]/live (vídeo H.264, áudio AAC) e ativa a descoberta/controle ONVIF para VLC, Frigate, NVRs e Home Assistant, usando o mesmo usuário e senha"
                 }
 
                 setOnPreferenceChangeListener { _, newValue ->
@@ -339,7 +339,7 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.makeText(requireContext(), "A porta RTSP deve ser diferente da porta ONVIF", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
-                    summary = "Port $port"
+                    summary = "Porta $port"
                     restartStreamingServer()
                     true
                 }
@@ -371,7 +371,7 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.makeText(requireContext(), "A porta ONVIF deve ser diferente da porta RTSP", Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
-                    summary = "Port $port"
+                    summary = "Porta $port"
                     restartStreamingServer()
                     true
                 }
@@ -382,7 +382,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Do not pre-fill the existing certificate password when editing
                 setOnBindEditTextListener { editText ->
                     editText.text = null
-                    editText.hint = "Enter certificate password"
+                    editText.hint = "Digite a senha do certificado"
                 }
 
                 setOnPreferenceChangeListener { _, newValue ->
@@ -760,7 +760,7 @@ class SettingsActivity : AppCompatActivity() {
                     // Enhanced certificate validation
                     if (!InputValidator.isValidCertificatePath(requireContext(), certificatePath)) {
                         Toast.makeText(requireContext(),
-                            "Invalid certificate file, must be a valid .p12 or .pfx file under 10MB",
+                            "Arquivo de certificado inválido. Deve ser um arquivo .p12 ou .pfx válido com menos de 10 MB",
                             Toast.LENGTH_LONG).show()
                         return@let
                     }
@@ -776,11 +776,11 @@ class SettingsActivity : AppCompatActivity() {
                     try {
                         requireContext().contentResolver.openInputStream(certificateUri)?.use { input ->
                             privateFile.outputStream().use { output -> input.copyTo(output) }
-                        } ?: throw IllegalStateException("Unable to open the selected file")
+                        } ?: throw IllegalStateException("Não foi possível abrir o arquivo selecionado")
                     } catch (e: Exception) {
                         Toast.makeText(
                             requireContext(),
-                            "Could not store the certificate: ${e.message}",
+                            "Não foi possível armazenar o certificado: ${e.message}",
                             Toast.LENGTH_LONG
                         ).show()
                         return@let
@@ -819,13 +819,13 @@ class SettingsActivity : AppCompatActivity() {
                     if (unlocked) {
                         Toast.makeText(
                             requireContext(),
-                            "Certificate configured, restart the app for changes to take effect",
+                            "Certificado configurado. Reinicie o aplicativo para aplicar as alterações",
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
                         Toast.makeText(
                             requireContext(),
-                            "Certificate selected. Set its password in Certificate Password, then use Test Certificate Setup.",
+                            "Certificado selecionado. Defina a senha em Senha do certificado e depois use Testar configuração do certificado.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -849,7 +849,7 @@ class SettingsActivity : AppCompatActivity() {
                             "Local das gravações atualizado", Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Toast.makeText(requireContext(),
-                            "Could not use that folder: ${e.message}",
+                            "Não foi possível usar essa pasta: ${e.message}",
                             Toast.LENGTH_LONG).show()
                     }
                 }
@@ -859,9 +859,9 @@ class SettingsActivity : AppCompatActivity() {
         /** Summary for the storage preference: the chosen folder name or the default path. */
         private fun recordingStorageSummary(): String {
             val uri = RecordingsHelper.customStorageUri(requireContext())
-                ?: return "Default: ${RecordingsHelper.DEFAULT_RELATIVE_PATH}"
+                ?: return "Padrão: ${RecordingsHelper.DEFAULT_RELATIVE_PATH}"
             val name = DocumentFile.fromTreeUri(requireContext(), uri)?.name
-            return "Custom folder: ${name ?: uri}"
+            return "Pasta personalizada: ${name ?: uri}"
         }
 
         private fun setRtspOptionsVisible(visible: Boolean) {

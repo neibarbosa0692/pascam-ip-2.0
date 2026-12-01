@@ -69,6 +69,32 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="Imagem da câmera">
+
+        <CheckBoxPreference
+            android:key="camera_mirror"
+            android:title="Espelhar imagem"
+            android:summary="Inverter horizontalmente a imagem da câmera"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="camera_rotation"
+            android:title="Rotação da imagem"
+            android:summary="Girar a imagem da câmera"
+            android:defaultValue="0"
+            android:entries="@array/camera_rotation_entries"
+            android:entryValues="@array/camera_rotation_values" />
+
+        <ListPreference
+            android:key="stream_denoise"
+            android:title="Redução de ruído"
+            android:summary="Reduzir ruído da imagem; níveis maiores usam mais processamento"
+            android:defaultValue="0"
+            android:entries="@array/denoise_entries"
+            android:entryValues="@array/denoise_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="Acesso e segurança">
 
         <CheckBoxPreference

@@ -707,7 +707,7 @@ class StreamingService : LifecycleService() {
                 openTunnelBridge = null
             }
             OpenTunnelController.forget(this@StreamingService)
-            toastOnMain("Disconnecting OpenTunnel and deleting its files…")
+            toastOnMain("Desconectando o OpenTunnel e excluindo seus arquivos…")
         }
     }
 
@@ -719,13 +719,13 @@ class StreamingService : LifecycleService() {
             return
         }
         if (!OpenTunnelController.isAvailable) {
-            toastOnMain(OpenTunnelController.unavailableReason ?: "OpenTunnel is unavailable on this build")
+            toastOnMain(OpenTunnelController.unavailableReason ?: "O OpenTunnel não está disponível nesta versão")
             return
         }
 
         val status = OpenTunnelController.status(this)
         if (!createIfNeeded && !status.registered) {
-            toastOnMain("Register OpenTunnel first")
+            toastOnMain("Registre o OpenTunnel primeiro")
             return
         }
         // Already connected, or a registration/connection is already in progress.
@@ -738,7 +738,7 @@ class StreamingService : LifecycleService() {
                 openTunnelBridge = null
             }
             val failure = OpenTunnelController.status(this).error
-            toastOnMain(failure ?: "Could not start OpenTunnel")
+            toastOnMain(failure ?: "Não foi possível iniciar o OpenTunnel")
         }
     }
 

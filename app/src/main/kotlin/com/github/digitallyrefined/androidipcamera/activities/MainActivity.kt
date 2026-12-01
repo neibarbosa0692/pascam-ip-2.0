@@ -45,6 +45,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
     private lateinit var viewBinding: ActivityMainBinding
@@ -54,7 +55,9 @@ class MainActivity : AppCompatActivity() {
     private var userHiddenPreview = false
     private lateinit var noClientMessage: TextView
     private lateinit var openTunnelText: TextView
+    private lateinit var temperatureText: TextView
     private var openTunnelPollJob: Job? = null
+    private var temperaturePollJob: Job? = null
     private lateinit var backGestureCallback: OnBackPressedCallback
     private var isFullscreen = false
     private lateinit var launchSplash: View
@@ -155,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         startLaunchSplashAnimation()
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
+        temperatureText = findViewById(R.id.temperatureText)
 
         backGestureCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -228,6 +232,7 @@ class MainActivity : AppCompatActivity() {
         updateIpAddressText()
         updateOpenTunnelText()
         startOpenTunnelPolling()
+        startTemperaturePolling()
         checkNotificationChannelEnabled()
         // Re-apply the bar visibility: a returning activity or dialog may have restored them.
         setFullscreen(userHiddenPreview)
@@ -332,6 +337,38 @@ class MainActivity : AppCompatActivity() {
                 delay(1_000)
             }
         }
+    }
+
+    private fun startTemperaturePolling() {
+        temperaturePollJob?.cancel()
+        temperaturePollJob = lifecycleScope.launch {
+            while (isActive) {
+                updateTemperatureText()
+                delay(5_000L)
+            }
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun updateTemperatureText() {
+        if (!::temperatureText.isInitialized) return
+
+        val temperature = com.github.digitallyrefined.androidipcamera.helpers.DeviceStatus.temperatureC(this)
+        if (temperature == null) {
+            temperatureText.visibility = View.GONE
+            return
+        }
+
+        val rounded = temperature.roundToInt()
+        temperatureText.text = "🌡 $rounded°C"
+        temperatureText.visibility = if (userHiddenPreview) View.GONE else View.VISIBLE
+
+        val background = when {
+            rounded >= 50 -> R.drawable.pascam_temperature_critical
+            rounded >= 45 -> R.drawable.pascam_temperature_warning
+            else -> R.drawable.pascam_temperature_normal
+        }
+        temperatureText.setBackgroundResource(background)
     }
 
     /**
@@ -469,6 +506,8 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
         openTunnelPollJob?.cancel()
         openTunnelPollJob = null
+        temperaturePollJob?.cancel()
+        temperaturePollJob = null
         if (isBound) {
             streamingService?.setPreviewSurface(null)
         }

@@ -241,7 +241,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (value != "auto" && value !in listOf("640x480", "1280x720", "1920x1080")) {
                         return@setOnPreferenceChangeListener false
                     }
-                    restartStreamingServer()
+                    restartCameraForVideoSettings()
                     true
                 }
             }
@@ -252,7 +252,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (fps !in listOf(24, 30, 60)) {
                         return@setOnPreferenceChangeListener false
                     }
-                    restartStreamingServer()
+                    restartCameraForVideoSettings()
                     true
                 }
             }
@@ -263,7 +263,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (value != "auto" && value.toIntOrNull() !in listOf(1000, 2000, 4000, 6000, 8000)) {
                         return@setOnPreferenceChangeListener false
                     }
-                    restartStreamingServer()
+                    restartCameraForVideoSettings()
                     true
                 }
             }
@@ -273,7 +273,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (newValue.toString() !in listOf("vbr", "cbr")) {
                         return@setOnPreferenceChangeListener false
                     }
-                    restartStreamingServer()
+                    restartCameraForVideoSettings()
                     true
                 }
             }
@@ -284,7 +284,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (seconds !in 1..120) {
                         return@setOnPreferenceChangeListener false
                     }
-                    restartStreamingServer()
+                    restartCameraForVideoSettings()
                     true
                 }
             }
@@ -942,6 +942,15 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun isRtspEnabled(): Boolean =
             preferenceManager.sharedPreferences?.getBoolean(RtspServer.PREF_ENABLED, false) == true
+
+        private fun restartCameraForVideoSettings() {
+            requireContext().startService(
+                Intent(requireContext(), StreamingService::class.java).apply {
+                    action = StreamingService.ACTION_RESTART_CAMERA
+                }
+            )
+            Toast.makeText(requireContext(), "Vídeo reiniciando...", Toast.LENGTH_SHORT).show()
+        }
 
         private fun restartStreamingServer() {
             val intent = Intent(requireContext(), StreamingService::class.java).apply {

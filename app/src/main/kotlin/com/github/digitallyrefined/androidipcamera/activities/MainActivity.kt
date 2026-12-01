@@ -375,12 +375,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun sendZoomToService(value: Int) {
-        val intent = Intent(this, StreamingService::class.java).apply {
-            action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
-            putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
-            putExtra(StreamingService.EXTRA_IMAGE_INT, value.coerceIn(10, zoomSeekBar.max))
+        val clamped = value.coerceIn(10, zoomSeekBar.max)
+        val ratio = clamped / 10f
+        if (isBound && streamingService != null) {
+            streamingService?.setLiveZoom(ratio)
+        } else {
+            // Fallback only when the activity is not yet bound. During normal operation
+            // this path is never used, so dragging the slider does not restart the service.
+            val intent = Intent(this, StreamingService::class.java).apply {
+                action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
+                putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
+                putExtra(StreamingService.EXTRA_IMAGE_INT, clamped)
+            }
+            ContextCompat.startForegroundService(this, intent)
         }
-        ContextCompat.startForegroundService(this, intent)
     }
 
     private fun updateZoomControl() {

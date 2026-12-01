@@ -612,6 +612,7 @@ class MainActivity : AppCompatActivity() {
             urlBar.visibility = View.GONE
             settingsButton.visibility = View.GONE
             noClientMessage.visibility = View.GONE
+            temperatureText.visibility = View.GONE
             hidePreviewButton.visibility = View.GONE
             exitButton.visibility = View.GONE
             rootView.setBackgroundColor(android.graphics.Color.BLACK)
@@ -636,6 +637,7 @@ class MainActivity : AppCompatActivity() {
             hidePreviewButton.visibility = View.VISIBLE
             exitButton.visibility = View.VISIBLE
             updateOpenTunnelText()
+            updateTemperatureText()
 
             val hasClients = streamingService?.hasActiveClients() == true
 

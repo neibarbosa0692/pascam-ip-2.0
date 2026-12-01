@@ -17,7 +17,10 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
+import android.widget.SeekBar
 import android.widget.TextView
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -56,6 +59,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var noClientMessage: TextView
     private lateinit var openTunnelText: TextView
     private lateinit var temperatureText: TextView
+    private lateinit var zoomControlContainer: View
+    private lateinit var zoomLabel: TextView
+    private lateinit var zoomSeekBar: SeekBar
     private var openTunnelPollJob: Job? = null
     private var temperaturePollJob: Job? = null
     private lateinit var backGestureCallback: OnBackPressedCallback
@@ -159,6 +165,10 @@ class MainActivity : AppCompatActivity() {
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
         temperatureText = findViewById(R.id.temperatureText)
+        zoomControlContainer = findViewById(R.id.zoomControlContainer)
+        zoomLabel = findViewById(R.id.zoomLabel)
+        zoomSeekBar = findViewById(R.id.zoomSeekBar)
+        setupZoomControl()
 
         backGestureCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -348,6 +358,57 @@ class MainActivity : AppCompatActivity() {
                 delay(1_000)
             }
         }
+    }
+
+    private fun setupZoomControl() {
+        zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val value = progress.coerceAtLeast(10)
+                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 10f)
+                if (fromUser) {
+                    sendZoomToService(value)
+                }
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+    }
+
+    private fun sendZoomToService(value: Int) {
+        val intent = Intent(this, StreamingService::class.java).apply {
+            action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
+            putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
+            putExtra(StreamingService.EXTRA_IMAGE_INT, value.coerceIn(10, zoomSeekBar.max))
+        }
+        ContextCompat.startForegroundService(this, intent)
+    }
+
+    private fun updateZoomControl() {
+        if (!::zoomSeekBar.isInitialized || !::zoomControlContainer.isInitialized) return
+        if (userHiddenPreview) {
+            zoomControlContainer.visibility = View.GONE
+            return
+        }
+
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val cameraId = prefs.getString("camera_id", null)
+        val maxZoom = try {
+            val manager = getSystemService(CameraManager::class.java)
+            val id = cameraId ?: manager.cameraIdList.firstOrNull()
+            val characteristics = id?.let { manager.getCameraCharacteristics(it) }
+            val deviceMax = characteristics?.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM) ?: 1f
+            (deviceMax * 10f).roundToInt().coerceIn(10, 100)
+        } catch (_: Exception) {
+            100
+        }
+
+        zoomSeekBar.max = maxZoom
+
+        val stored = cameraId?.let { prefs.getString("zoom_$it", null)?.toFloatOrNull() } ?: 1f
+        val value = (stored * 10f).roundToInt().coerceIn(10, maxZoom)
+        zoomSeekBar.progress = value
+        zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 10f)
+        zoomControlContainer.visibility = View.VISIBLE
     }
 
     private fun startTemperaturePolling() {
@@ -624,6 +685,7 @@ class MainActivity : AppCompatActivity() {
             settingsButton.visibility = View.GONE
             noClientMessage.visibility = View.GONE
             temperatureText.visibility = View.GONE
+            zoomControlContainer.visibility = View.GONE
             hidePreviewButton.visibility = View.GONE
             exitButton.visibility = View.GONE
             rootView.setBackgroundColor(android.graphics.Color.BLACK)
@@ -649,6 +711,7 @@ class MainActivity : AppCompatActivity() {
             exitButton.visibility = View.VISIBLE
             updateOpenTunnelText()
             updateTemperatureText()
+            updateZoomControl()
 
             val hasClients = streamingService?.hasActiveClients() == true
 

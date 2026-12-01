@@ -454,34 +454,24 @@ class CameraXCapture(
     override fun setExposure(ev: Int) { exposureIndex = ev; try { camera?.cameraControl?.setExposureCompensationIndex(ev) } catch (_: Exception) {} }
     override fun setZoom(ratio: Float) {
         val target = ratio.coerceAtLeast(1f)
-        val start = zoomRatio ?: target
         zoomRatio = target
-
-        val token = ++zoomAnimationToken
-        zoomAnimationRunnable?.let { mainHandler.removeCallbacks(it) }
-
-        if (kotlin.math.abs(target - start) < 0.01f) {
-            applyZoomWithRetry(target)
-            return
-        }
-
-        val durationMs = 90L
-        val startedAt = SystemClock.uptimeMillis()
-        val runnable = object : Runnable {
-            override fun run() {
-                if (token != zoomAnimationToken || released) return
-                val elapsed = (SystemClock.uptimeMillis() - startedAt).coerceAtLeast(0L)
-                val t = (elapsed.toFloat() / durationMs).coerceIn(0f, 1f)
-                val eased = t * (2f - t)
-                val value = start + (target - start) * eased
-                applyZoomWithRetry(value, 0)
-                if (t < 1f) {
-                    mainHandler.postDelayed(this, 16L)
-                }
+        val cam = camera ?: return
+        try {
+            val state = cam.cameraInfo.zoomState.value
+            val min = state?.minZoomRatio ?: 1f
+            val max = state?.maxZoomRatio ?: target.coerceAtLeast(min)
+            val linear = if (max > min) {
+                ((target - min) / (max - min)).coerceIn(0f, 1f)
+            } else {
+                0f
             }
+            // This control is driven by a slider. CameraX explicitly recommends
+            // setLinearZoom() for slider UI because it makes the field of view vary
+            // linearly and replaces a pending zoom operation when a newer value arrives.
+            cam.cameraControl.setLinearZoom(linear)
+        } catch (_: Exception) {
+            try { cam.cameraControl.setZoomRatio(target) } catch (_: Exception) {}
         }
-        zoomAnimationRunnable = runnable
-        mainHandler.post(runnable)
     }
     @AndroidXOptIn(ExperimentalCamera2Interop::class)
     override fun triggerAutoFocus() {

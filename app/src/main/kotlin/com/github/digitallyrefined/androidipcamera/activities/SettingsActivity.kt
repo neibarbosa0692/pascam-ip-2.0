@@ -1027,6 +1027,10 @@ class SettingsActivity : AppCompatActivity() {
                     val cameraId = newValue.toString()
                     if (cameraId !in values) return@setOnPreferenceChangeListener false
 
+                    preferenceManager.sharedPreferences?.edit {
+                        putString("camera_id", cameraId)
+                    }
+                    setupCameraZoomPreference()
                     requireContext().startService(
                         Intent(requireContext(), StreamingService::class.java).apply {
                             action = StreamingService.ACTION_SELECT_CAMERA
@@ -1065,7 +1069,7 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             fun updateSummary(value: Int) {
-                summary = String.format(java.util.Locale.US, "Zoom: %.1fx", value / 10f)
+                preference.summary = String.format(java.util.Locale.US, "Zoom: %.1fx", value / 10f)
             }
 
             preference.max = cameraMaxZoom()

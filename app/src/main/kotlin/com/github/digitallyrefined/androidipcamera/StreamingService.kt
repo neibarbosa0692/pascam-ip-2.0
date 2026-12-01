@@ -383,8 +383,8 @@ class StreamingService : LifecycleService() {
                 cameraXGlPipe?.denoise = strength
             }
             "zoom" -> {
-                val value = intent.getIntExtra(EXTRA_IMAGE_INT, 10).coerceIn(10, 100)
-                val zoom = value / 10f
+                val value = intent.getIntExtra(EXTRA_IMAGE_INT, 100).coerceIn(100, 1000)
+                val zoom = value / 100f
                 val id = camId()
                 val physicalId = id.substringAfter(':', id)
 

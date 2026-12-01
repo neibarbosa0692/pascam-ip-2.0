@@ -1028,7 +1028,6 @@ class SettingsActivity : AppCompatActivity() {
                     preferenceManager.sharedPreferences?.edit {
                         putString("camera_id", cameraId)
                     }
-                    setupCameraZoomPreference()
                     requireContext().startService(
                         Intent(requireContext(), StreamingService::class.java).apply {
                             action = StreamingService.ACTION_SELECT_CAMERA

@@ -233,6 +233,62 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
 
+            // Configure main video/transmission preferences. These keys are already consumed
+            // by StreamingService, so the settings screen only exposes the existing pipeline.
+            findPreference<androidx.preference.ListPreference>("stream_res")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val value = newValue.toString()
+                    if (value != "auto" && value !in listOf("640x480", "1280x720", "1920x1080")) {
+                        return@setOnPreferenceChangeListener false
+                    }
+                    restartStreamingServer()
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("stream_fps")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val fps = newValue.toString().toIntOrNull()
+                    if (fps !in listOf(24, 30, 60)) {
+                        return@setOnPreferenceChangeListener false
+                    }
+                    restartStreamingServer()
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("stream_bitrate")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val value = newValue.toString().lowercase()
+                    if (value != "auto" && value.toIntOrNull() !in listOf(1000, 2000, 4000, 6000, 8000)) {
+                        return@setOnPreferenceChangeListener false
+                    }
+                    restartStreamingServer()
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("stream_bitrate_mode")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    if (newValue.toString() !in listOf("vbr", "cbr")) {
+                        return@setOnPreferenceChangeListener false
+                    }
+                    restartStreamingServer()
+                    true
+                }
+            }
+
+            findPreference<androidx.preference.ListPreference>("stream_keyframe_interval")?.apply {
+                setOnPreferenceChangeListener { _, newValue ->
+                    val seconds = newValue.toString().toIntOrNull()
+                    if (seconds !in 1..120) {
+                        return@setOnPreferenceChangeListener false
+                    }
+                    restartStreamingServer()
+                    true
+                }
+            }
+
             // Configure streaming port preference
             findPreference<EditTextPreference>("server_port")?.apply {
                 setOnBindEditTextListener { editText ->

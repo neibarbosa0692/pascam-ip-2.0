@@ -101,6 +101,7 @@
 Acesse o endereço abaixo para iniciar</string>
     <string name="settings">Configurações</string>
     <string name="toggle_preview">Ocultar/mostrar prévia</string>
+    <string name="toggle_torch">Ligar/desligar lanterna</string>
     <string name="help">Ajuda</string>
     <string name="exit_app">Sair</string>
     <string name="sponsor">Apoie o projeto</string>

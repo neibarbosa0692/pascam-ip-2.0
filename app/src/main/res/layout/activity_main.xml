@@ -26,6 +26,7 @@
             android:id="@+id/appTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
             android:layout_marginTop="16dp"
             android:text="@string/app_name"
             android:textColor="@color/pascam_white"
@@ -37,26 +38,9 @@
             android:shadowDy="2"
             android:shadowRadius="5"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <TextView
-            android:id="@+id/appSubtitleText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="@string/app_subtitle"
-            android:textColor="#CCFFFFFF"
-            android:textSize="11sp"
-            android:letterSpacing="0.12"
-            android:textAllCaps="true"
-            android:shadowColor="#99000000"
-            android:shadowDx="0"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            app:layout_constraintTop_toBottomOf="@id/appTitleText"
-            app:layout_constraintStart_toStartOf="@id/appTitleText"
-            app:layout_constraintEnd_toEndOf="@id/appTitleText" />
+
 
         <View
             android:id="@+id/appTitleAccent"
@@ -64,9 +48,8 @@
             android:layout_height="2dp"
             android:layout_marginTop="7dp"
             android:background="@color/pascam_cyan"
-            app:layout_constraintTop_toBottomOf="@id/appSubtitleText"
-            app:layout_constraintStart_toStartOf="@id/appSubtitleText"
-            app:layout_constraintEnd_toEndOf="@id/appSubtitleText" />
+            app:layout_constraintTop_toBottomOf="@id/appTitleText"
+            app:layout_constraintStart_toStartOf="@id/appTitleText" />
 
         <TextView
             android:id="@+id/noClientMessage"
@@ -129,15 +112,7 @@
                 android:tint="@color/pascam_white"
                 android:contentDescription="@string/toggle_preview" />
 
-            <ImageButton
-                android:id="@+id/helpButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/pascam_control_button"
-                android:src="@android:drawable/ic_menu_help"
-                android:tint="@color/pascam_white"
-                android:contentDescription="@string/help" />
+
 
             <ImageButton
                 android:id="@+id/exitButton"

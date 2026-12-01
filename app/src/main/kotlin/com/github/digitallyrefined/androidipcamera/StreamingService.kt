@@ -289,6 +289,7 @@ class StreamingService : LifecycleService() {
         const val ACTION_STOP_SERVICE = "com.github.digitallyrefined.androidipcamera.STOP_SERVICE"
         const val ACTION_RESTART_NOTIFICATION = "com.github.digitallyrefined.androidipcamera.RESTART_NOTIFICATION"
         const val ACTION_RESTART_SERVER = "com.github.digitallyrefined.androidipcamera.RESTART_SERVER"
+        const val ACTION_RESTART_CAMERA = "com.github.digitallyrefined.androidipcamera.RESTART_CAMERA"
         const val ACTION_START_SERVER = "com.github.digitallyrefined.androidipcamera.START_SERVER"
         const val ACTION_OPEN_TUNNEL_REGISTER = "com.github.digitallyrefined.androidipcamera.OPEN_TUNNEL_REGISTER"
         const val ACTION_OPEN_TUNNEL_CONNECT = "com.github.digitallyrefined.androidipcamera.OPEN_TUNNEL_CONNECT"
@@ -313,6 +314,7 @@ class StreamingService : LifecycleService() {
             ACTION_RESTART_NOTIFICATION ->
                 if (!startForegroundService()) { stopSelf(); return START_NOT_STICKY }
             ACTION_RESTART_SERVER -> if (ensureForegroundTypes()) restartServer()
+            ACTION_RESTART_CAMERA -> if (ensureForegroundTypes()) restartCameraForSettings()
             ACTION_OPEN_TUNNEL_REGISTER -> { registerOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_CONNECT -> { connectOpenTunnel(); return START_STICKY }
             ACTION_OPEN_TUNNEL_DISCONNECT -> { disconnectOpenTunnel(); return START_STICKY }
@@ -335,6 +337,18 @@ class StreamingService : LifecycleService() {
     private fun handleStopService() {
         sendBroadcast(Intent("com.github.digitallyrefined.androidipcamera.CLOSE_APP").setPackage(packageName))
         stopForeground(true); stopSelf()
+    }
+
+    private fun restartCameraForSettings() {
+        // Video preferences are consumed when the encoder/capture session is configured.
+        // Rebuild only the camera pipeline so changing resolution/FPS/bitrate/keyframes takes
+        // effect immediately without unnecessarily restarting the HTTP/RTSP servers.
+        launchMain {
+            if (localRecorder?.isRecording == true) return@launchMain
+            if (captureRunning || encoders.any { it.hasClients() } || currentSurfaceProvider != null || cameraAlwaysOn() || lightMeterEnabled()) {
+                debouncedStartCamera(force = true)
+            }
+        }
     }
 
     private fun restartServer() {

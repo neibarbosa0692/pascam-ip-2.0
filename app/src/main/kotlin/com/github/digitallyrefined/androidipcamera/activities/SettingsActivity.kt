@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SeekBarPreference
 import androidx.preference.PreferenceManager
 import com.github.digitallyrefined.androidipcamera.R
 import com.github.digitallyrefined.androidipcamera.StreamingService
@@ -243,6 +244,7 @@ class SettingsActivity : AppCompatActivity() {
             }
 
             setupCameraSelectionPreference()
+            setupCameraZoomPreference()
 
             findPreference<androidx.preference.ListPreference>("camera_rotation")?.apply {
                 setOnPreferenceChangeListener { _, newValue ->
@@ -1036,6 +1038,52 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 preference.isEnabled = false
                 preference.summary = "Não foi possível listar as câmeras disponíveis"
+            }
+        }
+
+        private fun setupCameraZoomPreference() {
+            val preference = findPreference<SeekBarPreference>("camera_zoom")
+                ?: return
+
+            preference.min = 10
+            preference.max = 100
+            preference.isIconSpaceReserved = false
+
+            fun cameraMaxZoom(): Int {
+                return try {
+                    val cameraManager = requireContext().getSystemService(CameraManager::class.java)
+                    val cameraId = preferenceManager.sharedPreferences?.getString("camera_id", null)
+                    val id = cameraId ?: cameraManager.cameraIdList.firstOrNull() ?: return 10
+                    val characteristics = cameraManager.getCameraCharacteristics(id)
+                    val maxZoom = characteristics.get(
+                        CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM
+                    ) ?: 1f
+                    (maxZoom * 10f).toInt().coerceIn(10, 100)
+                } catch (_: Exception) {
+                    100
+                }
+            }
+
+            fun updateSummary(value: Int) {
+                summary = String.format(java.util.Locale.US, "Zoom: %.1fx", value / 10f)
+            }
+
+            preference.max = cameraMaxZoom()
+
+            val prefs = preferenceManager.sharedPreferences
+            val cameraId = prefs?.getString("camera_id", null)
+            val storedZoom = cameraId?.let { id ->
+                prefs.getString("zoom_$id", null)?.toFloatOrNull()
+            } ?: 1f
+            preference.value = (storedZoom * 10f).toInt().coerceIn(preference.min, preference.max)
+            updateSummary(preference.value)
+
+            preference.setOnPreferenceChangeListener { _, newValue ->
+                val value = (newValue as? Int)?.coerceIn(preference.min, preference.max)
+                    ?: return@setOnPreferenceChangeListener false
+                sendImageSetting("zoom", value)
+                updateSummary(value)
+                true
             }
         }
 

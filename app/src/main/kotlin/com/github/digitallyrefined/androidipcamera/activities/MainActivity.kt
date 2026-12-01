@@ -62,6 +62,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var zoomControlContainer: View
     private lateinit var zoomLabel: TextView
     private lateinit var zoomSeekBar: SeekBar
+    private val zoomHandler = Handler(Looper.getMainLooper())
+    private var pendingZoomValue = 10
+    private val zoomSendRunnable = Runnable {
+        sendZoomToServiceNow(pendingZoomValue)
+    }
     private var openTunnelPollJob: Job? = null
     private var temperaturePollJob: Job? = null
     private lateinit var backGestureCallback: OnBackPressedCallback
@@ -363,14 +368,16 @@ class MainActivity : AppCompatActivity() {
     private fun setupZoomControl() {
         zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val value = progress.coerceAtLeast(10)
-                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 10f)
+                val value = progress.coerceAtLeast(100)
+                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 100f)
                 if (fromUser) {
-                    sendZoomToService(value)
+                    queueZoomToService(value)
                 }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                queueZoomToService(seekBar?.progress ?: pendingZoomValue)
+            }
         })
     }
 
@@ -410,12 +417,12 @@ class MainActivity : AppCompatActivity() {
             100
         }
 
-        zoomSeekBar.max = maxZoom
+        zoomSeekBar.max = (maxZoom / 10f * 100f).roundToInt().coerceIn(100, 1000)
 
         val stored = cameraId?.let { prefs.getString("zoom_$it", null)?.toFloatOrNull() } ?: 1f
-        val value = (stored * 10f).roundToInt().coerceIn(10, maxZoom)
+        val value = (stored * 100f).roundToInt().coerceIn(100, zoomSeekBar.max)
         zoomSeekBar.progress = value
-        zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 10f)
+        zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 100f)
         zoomControlContainer.visibility = View.VISIBLE
     }
 

@@ -176,7 +176,7 @@ class SettingsActivity : AppCompatActivity() {
                     val username = newValue.toString()
                     if (username.isNotEmpty() && !InputValidator.isValidUsername(username)) {
                         Toast.makeText(requireContext(),
-                            "Username must be 1-50 characters, letters/numbers/hyphens/underscores only",
+                            "O usuário deve ter de 1 a 50 caracteres e usar apenas letras, números, hífens ou sublinhados",
                             Toast.LENGTH_LONG).show()
                         return@setOnPreferenceChangeListener false
                     }
@@ -410,7 +410,7 @@ class SettingsActivity : AppCompatActivity() {
                     secureStorage.putSecureString(SecureStorage.KEY_CERT_PASSWORD, password)
                     Toast.makeText(
                         requireContext(),
-                        "Certificate password saved, use 'Test Certificate Setup' to validate",
+                        "Senha do certificado salva. Use 'Testar configuração do certificado' para validar",
                         Toast.LENGTH_SHORT
                     ).show()
                     // Restart server when certificate password changes
@@ -456,7 +456,7 @@ class SettingsActivity : AppCompatActivity() {
                     }
                     findPreference<Preference>("recording_storage_uri")?.summary = recordingStorageSummary()
                     Toast.makeText(requireContext(),
-                        "Recordings will be saved to ${RecordingsHelper.DEFAULT_RELATIVE_PATH}",
+                        "As gravações serão salvas em ${RecordingsHelper.DEFAULT_RELATIVE_PATH}",
                         Toast.LENGTH_SHORT).show()
                     true
                 }
@@ -492,11 +492,11 @@ class SettingsActivity : AppCompatActivity() {
 
                     if (isValid) {
                         Toast.makeText(requireContext(),
-                            "✅ Certificate configuration is valid",
+                            "✅ A configuração do certificado é válida",
                             Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(requireContext(),
-                            "❌ Certificate validation failed, check password and certificate file",
+                            "❌ Falha na validação do certificado. Verifique a senha e o arquivo do certificado",
                             Toast.LENGTH_LONG).show()
                     }
 
@@ -562,7 +562,7 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<ReadOnlyEditTextPreference>(OpenTunnelConfig.PREF_API_URL)?.apply {
                 summary = OpenTunnelConfig.apiUrl(requireContext())
                 positiveButtonText = "Salvar"
-                negativeButtonText = "Cancelar"
+                negativeButtonText = "Cancelarar"
                 // EditTextPreference ignores android:inputType from the XML, so ask the keyboard
                 // for its URL layout here: text class plus the URI variation.
                 setOnBindEditTextListener { editText ->
@@ -594,7 +594,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (normalized == null) {
                         Toast.makeText(
                             requireContext(),
-                            "Enter an http(s) server URL such as https://opentunnel.xyz",
+                            "Digite uma URL de servidor http(s), como https://opentunnel.xyz",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceChangeListener false
@@ -613,7 +613,7 @@ class SettingsActivity : AppCompatActivity() {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, url)
                     }
-                    startActivity(Intent.createChooser(send, "Share tunnel URL"))
+                    startActivity(Intent.createChooser(send, "Compartilhar URL do túnel"))
                     true
                 }
             }
@@ -656,7 +656,7 @@ class SettingsActivity : AppCompatActivity() {
                     AlertDialog.Builder(requireContext())
                         .setTitle("Desconectar e desassociar?")
                         .setMessage(
-                            "Once the tunnel is removed its public URL cannot be recovered."
+                            "Depois que o túnel for removido, sua URL pública não poderá ser recuperada."
                         )
                         .setPositiveButton("Desconectar e desassociar") { _, _ ->
                             requireContext().startService(
@@ -670,7 +670,7 @@ class SettingsActivity : AppCompatActivity() {
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton("Cancelar", null)
                         .show()
                     true
                 }
@@ -721,7 +721,7 @@ class SettingsActivity : AppCompatActivity() {
                 summary = when {
                     unavailable -> OpenTunnelController.unavailableReason ?: "Indisponível"
                     status.busy -> status.progressText()
-                    connected -> status.url ?: status.hostname ?: "Conectared"
+                    connected -> status.url ?: status.hostname ?: "Conectado"
                     status.state == OpenTunnelStatus.STATE_STOPPED -> status.progressText()
                     !registered && status.hasFiles -> "Registro incompleto · não conectado"
                     !registered -> "Não registrado"

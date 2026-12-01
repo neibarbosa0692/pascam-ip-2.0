@@ -121,7 +121,7 @@
         <Preference
             android:key="certificate_path"
             android:title="Certificado TLS personalizado" android:summary="Selecionar seu próprio certificado" android:persistent="true" />
-        <com.github.digitallyrefined.androidipcamera.activities.SenhaEditTextPreference
+        <com.github.digitallyrefined.androidipcamera.activities.PasswordEditTextPreference
             android:key="certificate_password"
             android:title="Senha do certificado"
             android:summary="Senha opcional para o certificado TLS"

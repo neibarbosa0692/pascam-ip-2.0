@@ -456,21 +456,39 @@ class CameraXCapture(
         val target = ratio.coerceAtLeast(1f)
         zoomRatio = target
         val cam = camera ?: return
+
+        val state = cam.cameraInfo.zoomState.value
+        val min = state?.minZoomRatio ?: 1f
+        val max = state?.maxZoomRatio
+
+        if (max == null || max <= min) {
+            // CameraX may expose the zoom state a moment after binding. Retry the
+            // latest requested value instead of silently doing nothing.
+            mainHandler.postDelayed({ applyZoomSmooth(target) }, 50)
+            return
+        }
+
+        applyZoomSmooth(target)
+    }
+
+    private fun applyZoomSmooth(target: Float) {
+        val cam = camera ?: return
         try {
-            val state = cam.cameraInfo.zoomState.value
-            val min = state?.minZoomRatio ?: 1f
-            val max = state?.maxZoomRatio ?: target.coerceAtLeast(min)
+            val state = cam.cameraInfo.zoomState.value ?: return
+            val min = state.minZoomRatio
+            val max = state.maxZoomRatio
             val linear = if (max > min) {
                 ((target - min) / (max - min)).coerceIn(0f, 1f)
             } else {
                 0f
             }
-            // This control is driven by a slider. CameraX explicitly recommends
-            // setLinearZoom() for slider UI because it makes the field of view vary
-            // linearly and replaces a pending zoom operation when a newer value arrives.
             cam.cameraControl.setLinearZoom(linear)
-        } catch (_: Exception) {
-            try { cam.cameraControl.setZoomRatio(target) } catch (_: Exception) {}
+        } catch (e: Exception) {
+            try {
+                cam.cameraControl.setZoomRatio(target)
+            } catch (_: Exception) {
+                mainHandler.postDelayed({ applyZoomSmooth(target) }, 50)
+            }
         }
     }
     @AndroidXOptIn(ExperimentalCamera2Interop::class)

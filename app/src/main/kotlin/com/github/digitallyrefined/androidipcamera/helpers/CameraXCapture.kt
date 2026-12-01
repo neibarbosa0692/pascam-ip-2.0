@@ -104,6 +104,8 @@ class CameraXCapture(
     }
     // Cached camera controls, re-applied after a rebind (which replaces the camera control).
     @Volatile private var zoomRatio: Float? = null
+    private var zoomAnimationToken = 0L
+    private var zoomAnimationRunnable: Runnable? = null
     @Volatile private var exposureIndex: Int? = null
     // Cached manual focus (0f..1f) so it can be re-applied after an async (re)bind; null = autofocus.
     @Volatile private var manualFocus: Float? = null
@@ -450,7 +452,37 @@ class CameraXCapture(
         }
     }
     override fun setExposure(ev: Int) { exposureIndex = ev; try { camera?.cameraControl?.setExposureCompensationIndex(ev) } catch (_: Exception) {} }
-    override fun setZoom(ratio: Float) { zoomRatio = ratio; applyZoomWithRetry(ratio) }
+    override fun setZoom(ratio: Float) {
+        val target = ratio.coerceAtLeast(1f)
+        val start = zoomRatio ?: target
+        zoomRatio = target
+
+        val token = ++zoomAnimationToken
+        zoomAnimationRunnable?.let { mainHandler.removeCallbacks(it) }
+
+        if (kotlin.math.abs(target - start) < 0.01f) {
+            applyZoomWithRetry(target)
+            return
+        }
+
+        val durationMs = 90L
+        val startedAt = SystemClock.uptimeMillis()
+        val runnable = object : Runnable {
+            override fun run() {
+                if (token != zoomAnimationToken || released) return
+                val elapsed = (SystemClock.uptimeMillis() - startedAt).coerceAtLeast(0L)
+                val t = (elapsed.toFloat() / durationMs).coerceIn(0f, 1f)
+                val eased = t * (2f - t)
+                val value = start + (target - start) * eased
+                applyZoomWithRetry(value, 0)
+                if (t < 1f) {
+                    mainHandler.postDelayed(this, 16L)
+                }
+            }
+        }
+        zoomAnimationRunnable = runnable
+        mainHandler.post(runnable)
+    }
     @AndroidXOptIn(ExperimentalCamera2Interop::class)
     override fun triggerAutoFocus() {
         try {

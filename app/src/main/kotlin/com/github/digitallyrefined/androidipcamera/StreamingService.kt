@@ -706,6 +706,20 @@ class StreamingService : LifecycleService() {
             }
         }
     }
+    fun setLiveZoom(ratio: Float) {
+        val value = ratio.coerceAtLeast(1f)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val id = camId()
+        val physicalId = id.substringAfter(':', id)
+        prefs.edit {
+            putString("zoom_$id", String.format(Locale.US, "%.1f", value))
+            if (physicalId.isNotBlank() && physicalId != id) {
+                putString("zoom_$physicalId", String.format(Locale.US, "%.1f", value))
+            }
+        }
+        backend?.setZoom(value)
+    }
+
     fun isCameraRunning() = captureRunning
     fun hasActiveClients() = encoders.any { it.hasClients() } || localRecorder?.isRecording == true || cameraAlwaysOn() || lightMeterEnabled()
     fun switchCamera() {

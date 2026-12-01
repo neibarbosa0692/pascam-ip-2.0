@@ -112,7 +112,7 @@ class SettingsActivity : AppCompatActivity() {
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
                     }
                     pickCertificateFile.launch(
-                        Intent.createChooser(intent, "Select TLS Certificate")
+                        Intent.createChooser(intent, "Selecionar certificado TLS")
                     )
                     true
                 }
@@ -217,7 +217,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (!InputValidator.isValidPassword(password)) {
                         Toast.makeText(
                             requireContext(),
-                            "Password must be 8-128 characters with uppercase, lowercase, and number",
+                            "A senha deve ter de 8 a 128 caracteres, com letras maiúsculas, minúsculas e número",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceChangeListener false
@@ -390,7 +390,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (!InputValidator.isValidCertificatePassword(password)) {
                         Toast.makeText(
                             requireContext(),
-                            "Certificate password too long (max 256 characters)",
+                            "A senha do certificado é muito longa (máximo de 256 caracteres)",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceChangeListener false
@@ -400,7 +400,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (password.isEmpty()) {
                         Toast.makeText(
                             requireContext(),
-                            "Certificate password is required",
+                            "A senha do certificado é obrigatória",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceChangeListener false
@@ -432,7 +432,7 @@ class SettingsActivity : AppCompatActivity() {
                         )
                     }
                     pickRecordingFolder.launch(
-                        Intent.createChooser(intent, "Select recording folder")
+                        Intent.createChooser(intent, "Selecionar pasta de gravação")
                     )
                     true
                 }
@@ -471,7 +471,7 @@ class SettingsActivity : AppCompatActivity() {
 
                     if (certPassword.isNullOrEmpty()) {
                         Toast.makeText(requireContext(),
-                            "Certificate password not configured, set it above first",
+                            "A senha do certificado não foi configurada. Defina-a acima primeiro",
                             Toast.LENGTH_LONG).show()
                         return@setOnPreferenceClickListener true
                     }
@@ -512,7 +512,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (newValue == true) {
                         Toast.makeText(
                             requireContext(),
-                            "Thank you for your donation!",
+                            "Obrigado pela sua doação!",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -550,7 +550,7 @@ class SettingsActivity : AppCompatActivity() {
                         if (wasRegistrared) {
                             Toast.makeText(
                                 requireContext(),
-                                "OpenTunnel disconnected",
+                                "OpenTunnel desconectado",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -561,8 +561,8 @@ class SettingsActivity : AppCompatActivity() {
 
             findPreference<ReadOnlyEditTextPreference>(OpenTunnelConfig.PREF_API_URL)?.apply {
                 summary = OpenTunnelConfig.apiUrl(requireContext())
-                positiveButtonText = "Save"
-                negativeButtonText = "Cancel"
+                positiveButtonText = "Salvar"
+                negativeButtonText = "Cancelar"
                 // EditTextPreference ignores android:inputType from the XML, so ask the keyboard
                 // for its URL layout here: text class plus the URI variation.
                 setOnBindEditTextListener { editText ->
@@ -628,7 +628,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (!OpenTunnelController.isAvailable) {
                         Toast.makeText(
                             requireContext(),
-                            OpenTunnelController.unavailableReason ?: "OpenTunnel is unavailable on this build",
+                            OpenTunnelController.unavailableReason ?: "O OpenTunnel não está disponível nesta versão",
                             Toast.LENGTH_LONG
                         ).show()
                         return@setOnPreferenceClickListener true
@@ -644,7 +644,7 @@ class SettingsActivity : AppCompatActivity() {
                     )
                     Toast.makeText(
                         requireContext(),
-                        if (registered) "Conectaring OpenTunnel…" else "Registraring OpenTunnel…",
+                        if (registered) "Conectando o OpenTunnel…" else "Registrando o OpenTunnel…",
                         Toast.LENGTH_SHORT
                     ).show()
                     true
@@ -658,7 +658,7 @@ class SettingsActivity : AppCompatActivity() {
                         .setMessage(
                             "Once the tunnel is removed its public URL cannot be recovered."
                         )
-                        .setPositiveButton("Desconectar & disassociate") { _, _ ->
+                        .setPositiveButton("Desconectar e desassociar") { _, _ ->
                             requireContext().startService(
                                 Intent(requireContext(), StreamingService::class.java).setAction(
                                     StreamingService.ACTION_OPEN_TUNNEL_FORGET
@@ -666,7 +666,7 @@ class SettingsActivity : AppCompatActivity() {
                             )
                             Toast.makeText(
                                 requireContext(),
-                                "Desconectaring and deleting OpenTunnel files…",
+                                "Desconectando e excluindo os arquivos do OpenTunnel…",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -680,7 +680,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         private fun registeredServerMessage(): String =
-            "Use Desconectar & disassociate before switching servers."
+            "Use Desconectar e desassociar antes de trocar de servidor."
 
         private fun setOpenTunnelOptionsVisible(visible: Boolean) {
             listOf(
@@ -719,13 +719,13 @@ class SettingsActivity : AppCompatActivity() {
 
             findPreference<Preference>("opentunnel_status")?.apply {
                 summary = when {
-                    unavailable -> OpenTunnelController.unavailableReason ?: "Unavailable"
+                    unavailable -> OpenTunnelController.unavailableReason ?: "Indisponível"
                     status.busy -> status.progressText()
                     connected -> status.url ?: status.hostname ?: "Conectared"
                     status.state == OpenTunnelStatus.STATE_STOPPED -> status.progressText()
-                    !registered && status.hasFiles -> "Registration incomplete · not connected"
-                    !registered -> "Not registered"
-                    else -> "Registrared · not connected"
+                    !registered && status.hasFiles -> "Registro incompleto · não conectado"
+                    !registered -> "Não registrado"
+                    else -> "Registrado · não conectado"
                 }
                 // A live public URL can be shared; every other state is informational only.
                 isSelectable = connected && !status.url.isNullOrBlank()

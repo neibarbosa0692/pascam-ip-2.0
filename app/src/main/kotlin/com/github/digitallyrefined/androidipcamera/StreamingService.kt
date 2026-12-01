@@ -382,6 +382,28 @@ class StreamingService : LifecycleService() {
                 glPipe?.denoise = strength
                 cameraXGlPipe?.denoise = strength
             }
+            "zoom" -> {
+                val value = intent.getIntExtra(EXTRA_IMAGE_INT, 10).coerceIn(10, 100)
+                val zoom = value / 10f
+                val id = camId()
+                val physicalId = id.substringAfter(':', id)
+
+                prefs.edit {
+                    putString("zoom_$id", String.format(Locale.US, "%.1f", zoom))
+                    if (physicalId.isNotBlank() && physicalId != id) {
+                        putString("zoom_$physicalId", String.format(Locale.US, "%.1f", zoom))
+                    }
+                }
+
+                launchMain {
+                    val activeBackend = backend
+                    if (activeBackend != null) {
+                        activeBackend.setZoom(zoom)
+                    } else {
+                        debouncedStartCamera(force = true)
+                    }
+                }
+            }
         }
     }
 

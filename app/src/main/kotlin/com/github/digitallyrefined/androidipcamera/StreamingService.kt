@@ -382,7 +382,6 @@ class StreamingService : LifecycleService() {
                 glPipe?.denoise = strength
                 cameraXGlPipe?.denoise = strength
             }
-            }
         }
     }
 

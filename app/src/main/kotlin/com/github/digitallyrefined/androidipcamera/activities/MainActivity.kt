@@ -96,13 +96,11 @@ class MainActivity : AppCompatActivity() {
             // Check current status
             val hasClients = streamingService?.hasActiveClients() == true
 
-            // Set Preview if needed
+            // Keep the on-phone preview active while streaming. The camera pipeline can
+            // expose the same CameraX session to both the PreviewView and the encoder, so the
+            // operator can continue framing the shot after OBS connects.
             if (!userHiddenPreview) {
-                if (hasClients) {
-                    streamingService?.setPreviewSurface(null)
-                } else {
-                    streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
-                }
+                streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
             }
 
             showNoClientMessage(!hasClients)
@@ -122,12 +120,8 @@ class MainActivity : AppCompatActivity() {
                     // Trigger camera restart in service by re-setting preview or calling explicit method
                     // For now, re-setting preview triggers restart in service if camera was running
                     if (!userHiddenPreview) {
-                        val hasClients = streamingService?.hasActiveClients() == true
-                        if (hasClients) {
-                            streamingService?.setPreviewSurface(null)
-                        } else {
-                            streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
-                        }
+                        // Preserve the local preview even when a remote client is connected.
+                        streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
                     }
                 }
             }
@@ -232,12 +226,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (isBound && !userHiddenPreview) {
-            val hasClients = streamingService?.hasActiveClients() == true
-            if (hasClients) {
-                streamingService?.setPreviewSurface(null)
-            } else {
-                streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
-            }
+            // The local PreviewView remains active during streaming so the operator can
+            // frame the camera without relying exclusively on the OBS preview.
+            streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
         }
         // Refresh the IP address text in case the port was changed in settings
         updateIpAddressText()
@@ -663,10 +654,12 @@ class MainActivity : AppCompatActivity() {
     
             val hasClients = streamingService?.hasActiveClients() == true
 
-            viewFinder.visibility = if (hasClients) View.INVISIBLE else View.VISIBLE
-            noClientMessage.visibility = if (hasClients) View.VISIBLE else View.GONE
-            noClientMessage.text = if (hasClients) getString(R.string.streaming_active) else ""
-            rootView.setBackgroundColor(if (hasClients) android.graphics.Color.BLACK else android.graphics.Color.TRANSPARENT)
+            // Keep the camera image visible while a remote viewer is connected. The status
+            // message is no longer used as a replacement for the camera preview.
+            viewFinder.visibility = View.VISIBLE
+            noClientMessage.visibility = View.GONE
+            noClientMessage.text = ""
+            rootView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
 
             userHiddenPreview = false
             backGestureCallback.isEnabled = false
@@ -684,6 +677,7 @@ class MainActivity : AppCompatActivity() {
     private fun showNoClientMessage(show: Boolean) {
         val rootView = viewBinding.root
         if (show) {
+            // The preview remains the primary status indication even before a viewer connects.
             noClientMessage.visibility = View.GONE
             if (!userHiddenPreview) {
                 viewBinding.viewFinder.visibility = View.VISIBLE
@@ -693,10 +687,17 @@ class MainActivity : AppCompatActivity() {
                 streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
             }
         } else {
-            noClientMessage.text = getString(R.string.streaming_active)
-            noClientMessage.visibility = if (!userHiddenPreview) View.VISIBLE else View.GONE
-            viewBinding.viewFinder.visibility = View.INVISIBLE
-            rootView.setBackgroundColor(android.graphics.Color.BLACK)
+            // Streaming no longer replaces the camera preview with a status message. The
+            // operator needs the live image to frame the shot while OBS is receiving it.
+            noClientMessage.visibility = View.GONE
+            noClientMessage.text = ""
+            if (!userHiddenPreview) {
+                viewBinding.viewFinder.visibility = View.VISIBLE
+                rootView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            }
+            if (isBound) {
+                streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
+            }
         }
     }
 

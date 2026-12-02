@@ -106,6 +106,10 @@ class MainActivity : AppCompatActivity() {
             if (!userHiddenPreview) {
                 streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
             }
+            legacyPreviewSurface?.let {
+                streamingService?.setLegacyPreviewSurface(it, legacyPreviewWidth, legacyPreviewHeight)
+            }
+            updatePreviewBackendUi()
 
             showNoClientMessage(!hasClients)
             updateOpenTunnelText()
@@ -163,6 +167,31 @@ class MainActivity : AppCompatActivity() {
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
         temperatureText = findViewById(R.id.temperatureText)
+
+        val legacyPreviewView = findViewById<android.view.SurfaceView>(R.id.legacyPreviewView)
+        legacyPreviewView.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                legacyPreviewSurface = holder.surface
+                legacyPreviewWidth = legacyPreviewView.width
+                legacyPreviewHeight = legacyPreviewView.height
+                if (isBound) {
+                    streamingService?.setLegacyPreviewSurface(holder.surface, legacyPreviewWidth, legacyPreviewHeight)
+                    updatePreviewBackendUi()
+                }
+            }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                legacyPreviewSurface = holder.surface
+                legacyPreviewWidth = width
+                legacyPreviewHeight = height
+                if (isBound) streamingService?.setLegacyPreviewSurface(holder.surface, width, height)
+            }
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                legacyPreviewSurface = null
+                legacyPreviewWidth = 0
+                legacyPreviewHeight = 0
+                if (isBound) streamingService?.setLegacyPreviewSurface(null)
+            }
+        })
 
         backGestureCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -239,6 +268,10 @@ class MainActivity : AppCompatActivity() {
             // The local PreviewView remains active during streaming so the operator can
             // frame the camera without relying exclusively on the OBS preview.
             streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
+            legacyPreviewSurface?.let {
+                streamingService?.setLegacyPreviewSurface(it, legacyPreviewWidth, legacyPreviewHeight)
+            }
+            updatePreviewBackendUi()
         }
         // Refresh the IP address text in case the port was changed in settings
         updateIpAddressText()

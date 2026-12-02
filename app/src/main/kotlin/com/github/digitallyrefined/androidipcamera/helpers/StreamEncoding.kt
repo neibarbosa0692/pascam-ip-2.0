@@ -10,6 +10,10 @@ import android.media.MediaCodecInfo
  * per frame target, now scaled by the configured frame rate instead of assuming 30 fps.
  */
 object StreamEncoding {
+    const val PREF_FORMAT = "stream_format"
+    const val FORMAT_H264 = "h264"
+    const val FORMAT_MJPEG = "mjpeg"
+
     const val PREF_BITRATE = "stream_bitrate"
     const val PREF_BITRATE_MODE = "stream_bitrate_mode"
     const val PREF_KEYFRAME_INTERVAL = "stream_keyframe_interval"
@@ -17,6 +21,9 @@ object StreamEncoding {
     const val AUTO = "auto"
     const val MODE_VBR = "vbr"
     const val MODE_CBR = "cbr"
+
+    fun normalizeFormat(value: String?): String =
+        if (value?.trim()?.lowercase() == FORMAT_MJPEG) FORMAT_MJPEG else FORMAT_H264
 
     /** Manual bitrate range offered by the web UI, in kbps. */
     const val MIN_BITRATE_KBPS = 500

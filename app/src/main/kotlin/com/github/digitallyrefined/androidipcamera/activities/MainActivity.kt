@@ -337,7 +337,18 @@ class MainActivity : AppCompatActivity() {
         } else {
             ""
         }
-        ipAddressText.text = getString(R.string.stream_urls, protocol, ipAddress, port, rtspUrls)
+        val streamFormat = com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.normalizeFormat(
+            prefs.getString(
+                com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.PREF_FORMAT,
+                com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.FORMAT_H264
+            )
+        )
+        val obsFormat = if (streamFormat == com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.FORMAT_MJPEG) {
+            "mjpeg"
+        } else {
+            "h264"
+        }
+        ipAddressText.text = getString(R.string.stream_urls, protocol, ipAddress, port, obsFormat, rtspUrls)
     }
 
     private fun startOpenTunnelPolling() {

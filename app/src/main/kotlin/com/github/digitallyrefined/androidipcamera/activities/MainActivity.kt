@@ -624,7 +624,6 @@ class MainActivity : AppCompatActivity() {
             settingsButton.visibility = View.GONE
             noClientMessage.visibility = View.GONE
             temperatureText.visibility = View.GONE
-            zoomControlContainer.visibility = View.GONE
             hidePreviewButton.visibility = View.GONE
             exitButton.visibility = View.GONE
             rootView.setBackgroundColor(android.graphics.Color.BLACK)

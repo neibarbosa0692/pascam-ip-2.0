@@ -292,6 +292,8 @@ class StreamingService : LifecycleService() {
         /** How often to check the optional battery-temperature streaming guard. */
         private const val OVERHEAT_POLL_MS = 30_000L
         const val ACTION_STOP_SERVICE = "com.github.digitallyrefined.androidipcamera.STOP_SERVICE"
+        const val ACTION_CAMERA_BACKEND_CHANGED = "com.github.digitallyrefined.androidipcamera.CAMERA_BACKEND_CHANGED"
+        const val EXTRA_CAMERA1 = "camera1"
         const val ACTION_RESTART_NOTIFICATION = "com.github.digitallyrefined.androidipcamera.RESTART_NOTIFICATION"
         const val ACTION_RESTART_SERVER = "com.github.digitallyrefined.androidipcamera.RESTART_SERVER"
         const val ACTION_RESTART_CAMERA = "com.github.digitallyrefined.androidipcamera.RESTART_CAMERA"

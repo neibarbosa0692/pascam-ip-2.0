@@ -395,18 +395,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun sendZoomToServiceNow(value: Int) {
-        val ratio = value.coerceIn(100, zoomSeekBar.max) / 100f
-        if (isBound && streamingService != null) {
-            streamingService?.setLiveZoom(ratio)
-            return
-        }
-
+        val safeValue = value.coerceIn(100, zoomSeekBar.max)
         val intent = Intent(this, StreamingService::class.java).apply {
             action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
             putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
-            putExtra(StreamingService.EXTRA_IMAGE_INT, value.coerceIn(100, zoomSeekBar.max))
+            putExtra(StreamingService.EXTRA_IMAGE_INT, safeValue)
         }
-        ContextCompat.startForegroundService(this, intent)
+        // Keep using the same service command path that the existing camera settings use.
+        // The 16 ms coalescing above prevents the slider from flooding the service.
+        startService(intent)
     }
 
     private fun updateZoomControl() {

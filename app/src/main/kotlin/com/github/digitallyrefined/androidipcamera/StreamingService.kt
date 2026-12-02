@@ -28,6 +28,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import android.view.Surface
 import android.util.Size
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -159,6 +160,10 @@ class StreamingService : LifecycleService() {
     @Volatile private var foregroundNotificationStarted = false
 
     private var currentSurfaceProvider: Preview.SurfaceProvider? = null
+    /** Surface used only by the legacy Camera1 backend for the on-phone preview. */
+    @Volatile private var legacyPreviewSurface: Surface? = null
+    @Volatile private var legacyPreviewWidth = 0
+    @Volatile private var legacyPreviewHeight = 0
 
     /** True while a /video/snapshot request is running; lets startCamera() know frames are needed
      *  so a frame-less CameraX backend falls back to Camera1 before the capture attempt. */
@@ -683,6 +688,34 @@ class StreamingService : LifecycleService() {
                 bridgeTorchAcrossIdle()
             }
         }
+    }
+
+    /**
+     * Supplies the dedicated legacy preview surface. CameraX continues to use PreviewView;
+     * Camera1 renders the same camera frames through CameraGlPipe into this surface.
+     */
+    fun setLegacyPreviewSurface(surface: Surface?, width: Int = 0, height: Int = 0) {
+        legacyPreviewSurface = surface
+        legacyPreviewWidth = width
+        legacyPreviewHeight = height
+        val pipe = glPipe
+        if (pipe != null && backend is Camera1Capture) {
+            if (surface != null && surface.isValid) {
+                pipe.setPreviewOutput(surface, width, height)
+            } else {
+                pipe.setPreviewOutput(null)
+            }
+        }
+    }
+
+    fun isUsingCamera1Backend(): Boolean = backend is Camera1Capture
+
+    private fun notifyCameraBackendChanged() {
+        sendBroadcast(
+            Intent(ACTION_CAMERA_BACKEND_CHANGED)
+                .setPackage(packageName)
+                .putExtra(EXTRA_CAMERA1, backend is Camera1Capture)
+        )
     }
 
     fun isCameraRunning() = captureRunning
@@ -1789,6 +1822,13 @@ class StreamingService : LifecycleService() {
             throw e
         }
         backend = cap
+        glPipe?.let { pipe ->
+            val surface = legacyPreviewSurface
+            if (surface != null && surface.isValid && legacyPreviewWidth > 0 && legacyPreviewHeight > 0) {
+                pipe.setPreviewOutput(surface, legacyPreviewWidth, legacyPreviewHeight)
+            }
+        }
+        notifyCameraBackendChanged()
         Log.i(TAG, "stream ${camId()} api=camera1 ${cap.chosenW}x${cap.chosenH}")
     }
 
@@ -1900,6 +1940,7 @@ class StreamingService : LifecycleService() {
                 img.close()
             }
         }.also { it.start() }
+        notifyCameraBackendChanged()
         Log.i(TAG, "stream ${camId()} api=camerax")
     }
 
@@ -2311,6 +2352,7 @@ class StreamingService : LifecycleService() {
         motionMonitor?.reset()
         runningSession = null
         captureRunning = false
+        notifyCameraBackendChanged()
         if (!hasActiveClients()) releaseStreamingWakeLock()
     }
 

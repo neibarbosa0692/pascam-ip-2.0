@@ -567,6 +567,7 @@ class MainActivity : AppCompatActivity() {
         temperaturePollJob = null
         if (isBound) {
             streamingService?.setPreviewSurface(null)
+            streamingService?.setLegacyPreviewSurface(null)
         }
     }
 
@@ -707,8 +708,6 @@ class MainActivity : AppCompatActivity() {
             updateOpenTunnelText()
             updateTemperatureText()
     
-            val hasClients = streamingService?.hasActiveClients() == true
-
             // Keep the camera image visible while a remote viewer is connected. The status
             // message is no longer used as a replacement for the camera preview.
             viewFinder.visibility = View.VISIBLE

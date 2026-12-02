@@ -382,17 +382,6 @@ class StreamingService : LifecycleService() {
                 glPipe?.denoise = strength
                 cameraXGlPipe?.denoise = strength
             }
-            "zoom" -> {
-                val value = intent.getIntExtra(EXTRA_IMAGE_INT, 100).coerceIn(100, 1000)
-                val zoom = value / 100f
-                val id = camId()
-                val physicalId = id.substringAfter(':', id)
-
-                prefs.edit {
-                    putString("zoom_$id", String.format(Locale.US, "%.1f", zoom))
-                    if (physicalId.isNotBlank() && physicalId != id) {
-                        putString("zoom_$physicalId", String.format(Locale.US, "%.1f", zoom))
-                    }
                 }
 
                 launchMain {
@@ -706,16 +695,7 @@ class StreamingService : LifecycleService() {
             }
         }
     }
-    fun setLiveZoom(ratio: Float) {
-        val value = ratio.coerceAtLeast(1f)
-        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val id = camId()
-        val physicalId = id.substringAfter(':', id)
-        prefs.edit {
-            putString("zoom_$id", String.format(Locale.US, "%.2f", value))
-            if (physicalId.isNotBlank() && physicalId != id) {
-                putString("zoom_$physicalId", String.format(Locale.US, "%.2f", value))
-            }
+
         }
 
         val activeBackend = backend

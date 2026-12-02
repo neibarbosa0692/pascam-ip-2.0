@@ -688,6 +688,7 @@ class MainActivity : AppCompatActivity() {
 
             if (isBound) {
                 streamingService?.setPreviewSurface(null)
+                streamingService?.setLegacyPreviewSurface(null)
             }
 
             runOnUiThread {
@@ -719,10 +720,9 @@ class MainActivity : AppCompatActivity() {
             backGestureCallback.isEnabled = false
 
             if (isBound) {
-                if (hasClients) {
-                    streamingService?.setPreviewSurface(null)
-                } else {
-                    streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
+                streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
+                legacyPreviewSurface?.let {
+                    streamingService?.setLegacyPreviewSurface(it, legacyPreviewWidth, legacyPreviewHeight)
                 }
             }
         }
@@ -740,6 +740,7 @@ class MainActivity : AppCompatActivity() {
             if (isBound) {
                 streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
             }
+            updatePreviewBackendUi()
         } else {
             // Streaming no longer replaces the camera preview with a status message. The
             // operator needs the live image to frame the shot while OBS is receiving it.
@@ -752,6 +753,7 @@ class MainActivity : AppCompatActivity() {
             if (isBound) {
                 streamingService?.setPreviewSurface(viewBinding.viewFinder.surfaceProvider)
             }
+            updatePreviewBackendUi()
         }
     }
 

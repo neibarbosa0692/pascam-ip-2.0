@@ -685,22 +685,6 @@ class StreamingService : LifecycleService() {
         }
     }
 
-        }
-
-        val activeBackend = backend
-        if (activeBackend != null && captureRunning) {
-            activeBackend.setZoom(value)
-            return
-        }
-
-        // The preview can be visible while the backend is still being rebound.
-        // Apply the latest slider value as soon as that camera session is ready.
-        launchMain {
-            startCameraIfNeeded()
-            backend?.setZoom(value)
-        }
-    }
-
     fun isCameraRunning() = captureRunning
     fun hasActiveClients() = encoders.any { it.hasClients() } || localRecorder?.isRecording == true || cameraAlwaysOn() || lightMeterEnabled()
     fun switchCamera() {

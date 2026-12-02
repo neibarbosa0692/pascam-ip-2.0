@@ -57,6 +57,18 @@ class CameraGlPipe(
     }
     private var secondary: SecondaryOutput? = null
     private val secondaryRequest = java.util.concurrent.atomic.AtomicReference<SecondaryRequest?>()
+
+    /** Optional local phone preview. It is a separate EGL output so Camera1 can feed
+     * the encoder and the operator preview at the same time. */
+    private class PreviewOutput(val surface: Surface, val width: Int, val height: Int) {
+        var eglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    }
+    private class PreviewRequest(val output: PreviewOutput?) {
+        val done = CountDownLatch(1)
+        @Volatile var attached = false
+    }
+    private var previewOutput: PreviewOutput? = null
+    private val previewRequest = java.util.concurrent.atomic.AtomicReference<PreviewRequest?>()
     private var texId = 0
     private var program = 0
     private var aPos = 0; private var aTex = 0; private var uST = 0; private var uMirror = 0
@@ -124,11 +136,13 @@ class CameraGlPipe(
             ready.countDown()
             while (running) {
                 applySecondaryRequest()
+                applyPreviewRequest()
                 if (frameAvailable.compareAndSet(true, false)) {
                     surfaceTexture.updateTexImage()
                     lastFrameAtMs = SystemClock.elapsedRealtime()
                     val timestamp = surfaceTexture.timestamp.takeIf { it > 0L } ?: System.nanoTime()
                     val sec = secondary
+                    val preview = previewOutput
                     val mainDue = frameRateLimiter.shouldEmit(timestamp)
                     val secondaryDue = sec != null && sec.limiter.shouldEmit(timestamp)
                     if (mainDue) {
@@ -143,6 +157,13 @@ class CameraGlPipe(
                         EGL14.eglSwapBuffers(eglDisplay, sec.eglSurface)
                         EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
                     }
+                    if (preview != null && preview.width > 0 && preview.height > 0) {
+                        EGL14.eglMakeCurrent(eglDisplay, preview.eglSurface, preview.eglSurface, eglContext)
+                        drawFrame(preview.width, preview.height)
+                        EGLExt.eglPresentationTimeANDROID(eglDisplay, preview.eglSurface, timestamp)
+                        EGL14.eglSwapBuffers(eglDisplay, preview.eglSurface)
+                        EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                    }
                 } else {
                     Thread.sleep(2)
                 }
@@ -152,7 +173,9 @@ class CameraGlPipe(
             if (ready.count > 0) ready.countDown()
         } finally {
             releaseSecondary()
+            releasePreviewOutput()
             secondaryRequest.getAndSet(null)?.done?.countDown()
+            previewRequest.getAndSet(null)?.done?.countDown()
             releaseEgl()
         }
     }
@@ -173,6 +196,17 @@ class CameraGlPipe(
         return request.attached
     }
 
+    /** Starts (or with null, stops) the local phone preview output. */
+    fun setPreviewOutput(surface: Surface?, w: Int = 0, h: Int = 0): Boolean {
+        if (!running) return false
+        val request = PreviewRequest(surface?.let { PreviewOutput(it, w, h) })
+        previewRequest.getAndSet(request)?.done?.countDown()
+        if (!request.done.await(1, java.util.concurrent.TimeUnit.SECONDS)) {
+            Log.w(TAG, "GL thread did not apply the phone preview change in time")
+        }
+        return request.attached
+    }
+
     private fun applySecondaryRequest() {
         val request = secondaryRequest.getAndSet(null) ?: return
         try {
@@ -188,6 +222,36 @@ class CameraGlPipe(
             }
         } finally {
             request.done.countDown()
+        }
+    }
+
+    /** Applies a phone-preview surface change on the GL thread. */
+    private fun applyPreviewRequest() {
+        val request = previewRequest.getAndSet(null) ?: return
+        try {
+            releasePreviewOutput()
+            val output = request.output ?: return
+            output.eglSurface = EGL14.eglCreateWindowSurface(
+                eglDisplay, eglConfig, output.surface,
+                intArrayOf(EGL14.EGL_NONE), 0
+            )
+            if (output.eglSurface == EGL14.EGL_NO_SURFACE) {
+                Log.e(TAG, "Could not create the phone preview EGL surface")
+            } else {
+                previewOutput = output
+                request.attached = true
+            }
+        } finally {
+            request.done.countDown()
+        }
+    }
+
+    private fun releasePreviewOutput() {
+        val output = previewOutput ?: return
+        previewOutput = null
+        if (output.eglSurface != EGL14.EGL_NO_SURFACE) {
+            EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+            EGL14.eglDestroySurface(eglDisplay, output.eglSurface)
         }
     }
 

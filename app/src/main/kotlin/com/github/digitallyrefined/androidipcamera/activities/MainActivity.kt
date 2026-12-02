@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.util.Log
+import android.view.SurfaceHolder
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
@@ -62,6 +63,9 @@ class MainActivity : AppCompatActivity() {
     private var isFullscreen = false
     private lateinit var launchSplash: View
     private lateinit var launchSplashTitle: TextView
+    private var legacyPreviewSurface: android.view.Surface? = null
+    private var legacyPreviewWidth = 0
+    private var legacyPreviewHeight = 0
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -110,6 +114,12 @@ class MainActivity : AppCompatActivity() {
         override fun onServiceDisconnected(arg0: ComponentName) {
             isBound = false
             streamingService = null
+        }
+    }
+
+    private val cameraBackendReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == StreamingService.ACTION_CAMERA_BACKEND_CHANGED) updatePreviewBackendUi()
         }
     }
 

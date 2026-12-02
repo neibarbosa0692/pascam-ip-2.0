@@ -36,6 +36,14 @@
         <item>75</item>
         <item>100</item>
     </string-array>
+    <string-array name="stream_format_entries">
+        <item>H.264 — recomendado</item>
+        <item>MJPEG</item>
+    </string-array>
+    <string-array name="stream_format_values">
+        <item>h264</item>
+        <item>mjpeg</item>
+    </string-array>
     <string-array name="stream_resolution_entries">
         <item>Automático</item>
         <item>640 × 480</item>
@@ -105,5 +113,5 @@ Acesse o endereço abaixo para iniciar</string>
     <string name="help">Ajuda</string>
     <string name="exit_app">Sair</string>
     <string name="sponsor">Apoie o projeto</string>
-    <string name="stream_urls" translatable="false">%1$s://%2$s:%3$d%4$s</string>
+    <string name="stream_urls" translatable="false">%1$s://%2$s:%3$d\nOBS: %1$s://%2$s:%3$d/video/%4$s%5$s</string>
 </resources>

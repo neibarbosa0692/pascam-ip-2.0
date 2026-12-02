@@ -12,17 +12,12 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
-import android.widget.SeekBar
 import android.widget.TextView
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -61,14 +56,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var noClientMessage: TextView
     private lateinit var openTunnelText: TextView
     private lateinit var temperatureText: TextView
-    private lateinit var zoomControlContainer: View
-    private lateinit var zoomLabel: TextView
-    private lateinit var zoomSeekBar: SeekBar
-    private val zoomHandler = Handler(Looper.getMainLooper())
-    private var pendingZoomValue = 10
-    private val zoomSendRunnable = Runnable {
-        sendZoomToServiceNow(pendingZoomValue)
-    }
     private var openTunnelPollJob: Job? = null
     private var temperaturePollJob: Job? = null
     private lateinit var backGestureCallback: OnBackPressedCallback
@@ -172,10 +159,6 @@ class MainActivity : AppCompatActivity() {
         noClientMessage = findViewById(R.id.noClientMessage)
         openTunnelText = findViewById(R.id.openTunnelText)
         temperatureText = findViewById(R.id.temperatureText)
-        zoomControlContainer = findViewById(R.id.zoomControlContainer)
-        zoomLabel = findViewById(R.id.zoomLabel)
-        zoomSeekBar = findViewById(R.id.zoomSeekBar)
-        setupZoomControl()
 
         backGestureCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -365,73 +348,6 @@ class MainActivity : AppCompatActivity() {
                 delay(1_000)
             }
         }
-    }
-
-    private fun setupZoomControl() {
-        zoomSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val value = progress.coerceAtLeast(100)
-                zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.2fx", value / 100f)
-                if (fromUser) queueZoomToService(value)
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                queueZoomToService(seekBar?.progress ?: pendingZoomValue, immediate = true)
-            }
-        })
-    }
-
-    private fun queueZoomToService(value: Int, immediate: Boolean = false) {
-        pendingZoomValue = value.coerceIn(100, zoomSeekBar.max)
-        zoomHandler.removeCallbacks(zoomSendRunnable)
-        if (immediate) {
-            sendZoomToServiceNow(pendingZoomValue)
-        } else {
-            // Coalesce rapid SeekBar callbacks to roughly one camera command per frame.
-            zoomHandler.postDelayed(zoomSendRunnable, 16L)
-        }
-    }
-
-    private fun sendZoomToServiceNow(value: Int) {
-        val safeValue = value.coerceIn(100, zoomSeekBar.max)
-        val intent = Intent(this, StreamingService::class.java).apply {
-            action = StreamingService.ACTION_UPDATE_IMAGE_SETTINGS
-            putExtra(StreamingService.EXTRA_IMAGE_SETTING, "zoom")
-            putExtra(StreamingService.EXTRA_IMAGE_INT, safeValue)
-        }
-        // Keep using the same service command path that the existing camera settings use.
-        // The 16 ms coalescing above prevents the slider from flooding the service.
-        startService(intent)
-    }
-
-    private fun updateZoomControl() {
-        if (!::zoomSeekBar.isInitialized || !::zoomControlContainer.isInitialized) return
-        if (userHiddenPreview) {
-            zoomControlContainer.visibility = View.GONE
-            return
-        }
-
-        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val cameraId = prefs.getString("camera_id", null)
-        val maxZoom = try {
-            val manager = getSystemService(CameraManager::class.java)
-            val id = cameraId ?: manager.cameraIdList.firstOrNull()
-            val characteristics = id?.let { manager.getCameraCharacteristics(it) }
-            val deviceMax = characteristics?.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM) ?: 1f
-            (deviceMax * 10f).roundToInt().coerceIn(10, 100)
-        } catch (_: Exception) {
-            100
-        }
-
-        zoomSeekBar.max = (maxZoom / 10f * 100f).roundToInt().coerceIn(100, 1000)
-
-        val stored = cameraId?.let { prefs.getString("zoom_$it", null)?.toFloatOrNull() } ?: 1f
-        val value = (stored * 100f).roundToInt().coerceIn(100, zoomSeekBar.max)
-        zoomSeekBar.progress = value
-        zoomLabel.text = String.format(java.util.Locale.US, "ZOOM %.1fx", value / 100f)
-        zoomControlContainer.visibility = View.VISIBLE
     }
 
     private fun startTemperaturePolling() {
@@ -734,8 +650,7 @@ class MainActivity : AppCompatActivity() {
             exitButton.visibility = View.VISIBLE
             updateOpenTunnelText()
             updateTemperatureText()
-            updateZoomControl()
-
+    
             val hasClients = streamingService?.hasActiveClients() == true
 
             viewFinder.visibility = if (hasClients) View.INVISIBLE else View.VISIBLE

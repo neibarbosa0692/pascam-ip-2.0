@@ -918,7 +918,20 @@ class StreamingServerHelper(
                 return
             }
 
-            if (path == "/video/h264") {
+            // /video is the canonical OBS endpoint. Its encoder is selected in
+            // Settings > Vídeo e transmissão, while the explicit legacy endpoints remain available
+            // for the browser UI and compatibility.
+            val mediaPath = if (path == "/video") {
+                val format = StreamEncoding.normalizeFormat(
+                    PreferenceManager.getDefaultSharedPreferences(context)
+                        .getString(StreamEncoding.PREF_FORMAT, StreamEncoding.FORMAT_H264)
+                )
+                if (format == StreamEncoding.FORMAT_MJPEG) "/video/mjpeg" else "/video/h264"
+            } else {
+                path
+            }
+
+            if (mediaPath == "/video/h264") {
                 // Raw Annex-B H.264 elementary stream (hardware-encoded). The web UI decodes it
                 // with WebCodecs when TLS is enabled; media players can consume it directly.
                 if (handleMaxH264Clients(socket, isAuthenticated = enableAuth)) return
@@ -949,7 +962,7 @@ class StreamingServerHelper(
                 return
             }
 
-            if (path == "/video/mjpeg") {
+            if (mediaPath == "/video/mjpeg") {
                 // AUTHENTICATED CONNECTION if auth is enabled - No rate limiting, higher connection limits
                 if (handleMaxClients(socket, isAuthenticated = enableAuth)) return
 

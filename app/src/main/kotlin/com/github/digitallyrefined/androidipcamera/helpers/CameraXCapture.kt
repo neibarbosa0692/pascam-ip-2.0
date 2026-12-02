@@ -452,11 +452,7 @@ class CameraXCapture(
         }
     }
     override fun setExposure(ev: Int) { exposureIndex = ev; try { camera?.cameraControl?.setExposureCompensationIndex(ev) } catch (_: Exception) {} }
-    override fun setZoom(ratio: Float) {
-        val target = ratio.coerceAtLeast(1f)
-        zoomRatio = target
-        applyZoomWithRetry(target)
-    }
+    override fun setZoom(ratio: Float) { zoomRatio = ratio; applyZoomWithRetry(ratio) }
 
     @AndroidXOptIn(ExperimentalCamera2Interop::class)
     override fun triggerAutoFocus() {

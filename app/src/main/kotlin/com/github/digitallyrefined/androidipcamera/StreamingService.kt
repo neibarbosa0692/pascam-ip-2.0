@@ -382,16 +382,6 @@ class StreamingService : LifecycleService() {
                 glPipe?.denoise = strength
                 cameraXGlPipe?.denoise = strength
             }
-                }
-
-                launchMain {
-                    val activeBackend = backend
-                    if (activeBackend != null) {
-                        activeBackend.setZoom(zoom)
-                    } else {
-                        debouncedStartCamera(force = true)
-                    }
-                }
             }
         }
     }

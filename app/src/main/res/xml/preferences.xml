@@ -28,6 +28,14 @@
         android:title="Vídeo e transmissão">
 
         <ListPreference
+            android:key="stream_format"
+            android:title="Formato da transmissão"
+            android:summary="Formato usado pelo endereço principal de vídeo"
+            android:defaultValue="h264"
+            android:entries="@array/stream_format_entries"
+            android:entryValues="@array/stream_format_values" />
+
+        <ListPreference
             android:key="stream_res"
             android:title="Resolução do vídeo"
             android:summary="Resolução usada pela transmissão H.264 e MJPEG"

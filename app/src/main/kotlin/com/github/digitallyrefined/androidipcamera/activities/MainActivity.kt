@@ -199,6 +199,10 @@ class MainActivity : AppCompatActivity() {
             toggleTorch()
         }
 
+        findViewById<ImageButton>(R.id.switchCameraButton).setOnClickListener {
+            streamingService?.switchCamera()
+        }
+
         findViewById<ImageButton>(R.id.settingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }

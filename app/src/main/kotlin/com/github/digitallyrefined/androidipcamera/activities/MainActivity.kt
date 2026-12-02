@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
             finish()
         }
 
+        ContextCompat.registerReceiver(this, cameraBackendReceiver, IntentFilter(StreamingService.ACTION_CAMERA_BACKEND_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, cameraRestartReceiver, IntentFilter("com.github.digitallyrefined.androidipcamera.RESTART_CAMERA"), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, closeAppReceiver, IntentFilter("com.github.digitallyrefined.androidipcamera.CLOSE_APP"), ContextCompat.RECEIVER_NOT_EXPORTED)
 
@@ -577,6 +578,7 @@ class MainActivity : AppCompatActivity() {
             unbindService(connection)
             isBound = false
         }
+        unregisterReceiver(cameraBackendReceiver)
         unregisterReceiver(cameraRestartReceiver)
         unregisterReceiver(closeAppReceiver)
     }
@@ -649,6 +651,14 @@ class MainActivity : AppCompatActivity() {
         return "unknown"
     }
 
+    private fun updatePreviewBackendUi() {
+        val legacyView = findViewById<android.view.SurfaceView>(R.id.legacyPreviewView)
+        val camera1 = streamingService?.isUsingCamera1Backend() == true
+        val showLegacy = camera1 && !userHiddenPreview && legacyPreviewSurface?.isValid == true
+        legacyView.visibility = if (showLegacy) View.VISIBLE else View.GONE
+        viewBinding.viewFinder.visibility = if (!userHiddenPreview && !camera1) View.VISIBLE else View.GONE
+    }
+
     private fun hideShowPreview() {
         val viewFinder = viewBinding.viewFinder
         val rootView = viewBinding.root
@@ -664,6 +674,7 @@ class MainActivity : AppCompatActivity() {
             setFullscreen(true)
 
             viewFinder.visibility = View.INVISIBLE
+            findViewById<View>(R.id.legacyPreviewView).visibility = View.GONE
             ipAddressText.visibility = View.GONE
             urlBar.visibility = View.GONE
             settingsButton.visibility = View.GONE
@@ -703,8 +714,8 @@ class MainActivity : AppCompatActivity() {
             noClientMessage.visibility = View.GONE
             noClientMessage.text = ""
             rootView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-
             userHiddenPreview = false
+            updatePreviewBackendUi()
             backGestureCallback.isEnabled = false
 
             if (isBound) {

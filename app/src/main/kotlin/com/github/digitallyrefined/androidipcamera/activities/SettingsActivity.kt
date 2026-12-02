@@ -264,8 +264,28 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
 
-            // Configure main video/transmission preferences. These keys are already consumed
-            // by StreamingService, so the settings screen only exposes the existing pipeline.
+            // Configure the main video/transmission preferences.
+            // The selected format controls the canonical /video endpoint used by OBS.
+            findPreference<androidx.preference.ListPreference>("stream_format")?.apply {
+                fun updateH264Visibility(format: String) {
+                    val h264 = format == com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.FORMAT_H264
+                    findPreference<androidx.preference.ListPreference>("stream_bitrate")?.isVisible = h264
+                    findPreference<androidx.preference.ListPreference>("stream_bitrate_mode")?.isVisible = h264
+                    findPreference<androidx.preference.ListPreference>("stream_keyframe_interval")?.isVisible = h264
+                }
+
+                updateH264Visibility(com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.normalizeFormat(value))
+
+                setOnPreferenceChangeListener { _, newValue ->
+                    val format = com.github.digitallyrefined.androidipcamera.helpers.StreamEncoding.normalizeFormat(newValue.toString())
+                    updateH264Visibility(format)
+                    restartCameraForVideoSettings()
+                    true
+                }
+            }
+
+            // These keys are consumed by StreamingService/encoders, so the settings screen
+            // only exposes the existing pipeline.
             findPreference<androidx.preference.ListPreference>("stream_res")?.apply {
                 setOnPreferenceChangeListener { _, newValue ->
                     val value = newValue.toString()

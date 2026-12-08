@@ -689,6 +689,10 @@ class StreamingService : LifecycleService() {
             (backend is Camera1Capture && glPipe != null)
         if (glOwnsPreview) return
 
+        // Removing only the local display while a viewer/recorder still needs frames must never
+        // restart the capture session: the network stream is independent of the phone preview.
+        if (surfaceProvider == null && hasActiveClients()) return
+
         // Recording owns the camera session: stopping or restarting the camera now would tear
         // down the encoder and finalize the file, so leave the pipeline alone until it stops.
         if (localRecorder?.isRecording == true) return

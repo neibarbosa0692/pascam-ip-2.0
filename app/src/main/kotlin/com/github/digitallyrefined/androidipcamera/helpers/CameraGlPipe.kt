@@ -234,13 +234,19 @@ class CameraGlPipe(
         try {
             releaseSecondary()
             val output = request.output ?: return
-            output.eglSurface = EGL14.eglCreateWindowSurface(eglDisplay, eglConfig, output.surface,
-                intArrayOf(EGL14.EGL_NONE), 0)
-            if (output.eglSurface == EGL14.EGL_NO_SURFACE) {
-                Log.e(TAG, "Could not create the secondary EGL surface")
-            } else {
-                secondary = output
-                request.attached = true
+            try {
+                output.eglSurface = EGL14.eglCreateWindowSurface(
+                    eglDisplay, eglConfig, output.surface,
+                    intArrayOf(EGL14.EGL_NONE), 0
+                )
+                if (output.eglSurface == EGL14.EGL_NO_SURFACE) {
+                    Log.w(TAG, "Could not create the secondary EGL surface")
+                } else {
+                    secondary = output
+                    request.attached = true
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Secondary EGL surface unavailable: ${e.message}")
             }
         } finally {
             request.done.countDown()

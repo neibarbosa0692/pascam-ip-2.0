@@ -250,6 +250,25 @@ class CameraXCapture(
         }, main)
     }
 
+    /**
+     * Drops the H.264 surface use case after a surface encoder fails to produce frames.
+     * Rebinds to the regular Preview use case, preserving the local view while the service
+     * continues with its YUV-fed H.264 fallback.
+     */
+    fun disableEncoderSurfaceAndUsePreview() {
+        main.execute {
+            if (released || encoderUseCase == null) return@execute
+            encoderUseCase = null
+            encoderSurfaceBound = false
+            onEncoderSurfaceFallback?.invoke()
+            try {
+                rebind()
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not switch to the local Preview fallback: ${e.message}")
+            }
+        }
+    }
+
     /** (Re)bind the streaming use cases on the main thread. When the device cannot fit every
      *  requested use case, shed the optional ones in [CameraXBindingPolicy] order. The encoder
      *  surface is the last to go: the CPU-fed YUV fallback cannot sustain full-HD frame rates. */
@@ -259,8 +278,12 @@ class CameraXCapture(
         val p = provider ?: return
         val sel = boundSelector ?: return
         val analysis = analysisUseCase ?: return
+        // A surface encoder already consumes one CameraX Preview output. In that mode the
+        // phone display is fed by CameraGlPipe as a second EGL output, not by a second camera
+        // Preview use case. This avoids asking constrained HALs to configure two Preview
+        // surfaces alongside ImageAnalysis.
         val candidates = CameraXBindingPolicy.candidates(
-            display = previewUseCase != null,
+            display = previewUseCase != null && encoderUseCase == null,
             encoder = encoderUseCase != null,
             still = imageCapture != null,
         )
@@ -305,9 +328,16 @@ class CameraXCapture(
         if (encoderUseCase != null && !bound.encoder) {
             Log.w(TAG, "Could not keep the H.264 encoder surface; using software YUV encoding")
             encoderUseCase = null
+            encoderSurfaceBound = false
             onEncoderSurfaceFallback?.invoke()
+            // The encoder surface was rejected. Retry with the regular Preview use case so
+            // devices that cannot expose a MediaCodec surface still show the local camera view.
+            if (previewUseCase != null) {
+                rebind()
+                return
+            }
         }
-        if (previewUseCase != null && !bound.display) {
+        if (previewUseCase != null && !bound.display && !bound.encoder) {
             Log.w(TAG, "Could not keep the on-phone preview in this camera session")
             previewUseCase = null
         }

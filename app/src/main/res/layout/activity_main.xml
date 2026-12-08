@@ -13,8 +13,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- Legacy Camera1 preview surface. Camera1 renders the same GL frames here
-             while CameraX continues to use PreviewView on modern devices. -->
+        <!-- GL fan-out preview surface used by Camera1 and CameraX hardware-encoder sessions. -->
         <SurfaceView
             android:id="@+id/legacyPreviewView"
             android:layout_width="match_parent"

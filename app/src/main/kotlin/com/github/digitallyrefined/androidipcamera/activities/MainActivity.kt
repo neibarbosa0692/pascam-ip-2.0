@@ -657,7 +657,9 @@ class MainActivity : AppCompatActivity() {
         // Camera1 and CameraX surface-encoder sessions both render the phone preview through
         // CameraGlPipe. The regular PreviewView is used only when CameraX falls back to YUV.
         val glPreview = streamingService?.isUsingGlPreviewBackend() == true
-        val showLegacy = glPreview && !userHiddenPreview && legacyPreviewSurface?.isValid == true
+        // Make the SurfaceView visible first so Android creates its SurfaceHolder surface;
+        // surfaceCreated() then hands that surface to the active GL pipe.
+        val showLegacy = glPreview && !userHiddenPreview
         legacyView.visibility = if (showLegacy) View.VISIBLE else View.GONE
         viewBinding.viewFinder.visibility = if (!userHiddenPreview && !glPreview) View.VISIBLE else View.GONE
     }

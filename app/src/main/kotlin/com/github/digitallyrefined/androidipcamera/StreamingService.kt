@@ -685,8 +685,8 @@ class StreamingService : LifecycleService() {
 
         // CameraGlPipe owns the display surface in the GL fan-out path. Attaching/detaching that
         // output is handled by setLegacyPreviewSurface(), so it must not restart the camera session.
-        val glOwnsPreview = (backend is Camera1Capture && glPipe != null) ||
-            (backend is CameraXCapture && cameraXGlPipe != null)
+        val glOwnsPreview = cameraXGlPipe != null ||
+            (backend is Camera1Capture && glPipe != null)
         if (glOwnsPreview) return
 
         // Recording owns the camera session: stopping or restarting the camera now would tear
@@ -704,8 +704,8 @@ class StreamingService : LifecycleService() {
     }
 
     /**
-     * Supplies the dedicated legacy preview surface. CameraX continues to use PreviewView;
-     * Camera1 renders the same camera frames through CameraGlPipe into this surface.
+     * Supplies the phone's GL preview surface. Camera1 and CameraX surface-encoder sessions
+     * render the same processed frames here without adding another CameraX camera output.
      */
     fun setLegacyPreviewSurface(surface: Surface?, width: Int = 0, height: Int = 0) {
         legacyPreviewSurface = surface
@@ -714,11 +714,9 @@ class StreamingService : LifecycleService() {
 
         // Both Camera1 and the CameraX hardware-encoder path can fan the same GL frame out
         // to the phone display. The selected pipe is the only one allowed to own this surface.
-        val pipe = when (backend) {
-            is Camera1Capture -> glPipe
-            is CameraXCapture -> cameraXGlPipe
-            else -> null
-        }
+        // cameraXGlPipe is assigned just before the CameraX backend finishes binding, so
+        // prefer it directly to cover the brief startup race before backend is published.
+        val pipe = cameraXGlPipe ?: glPipe.takeIf { backend is Camera1Capture }
         if (pipe != null) {
             if (surface != null && surface.isValid) {
                 pipe.setPreviewOutput(surface, width, height)

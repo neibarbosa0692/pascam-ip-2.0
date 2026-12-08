@@ -566,12 +566,9 @@ class MainActivity : AppCompatActivity() {
         temperaturePollJob?.cancel()
         temperaturePollJob = null
         if (isBound) {
-            // Keep the CameraX provider registered while a stream/recording is active. PreviewView
-            // and SurfaceView recreate their underlying surfaces across Activity lifecycle changes;
-            // clearing the provider here would unnecessarily restart the camera and interrupt OBS.
-            if (streamingService?.hasActiveClients() != true) {
-                streamingService?.setPreviewSurface(null)
-            }
+            // Detach only the phone display. StreamingService keeps an active capture session
+            // running and the view's surface provider can supply a fresh surface on resume.
+            streamingService?.setPreviewSurface(null)
             streamingService?.setLegacyPreviewSurface(null)
         }
     }

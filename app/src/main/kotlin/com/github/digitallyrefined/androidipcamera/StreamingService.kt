@@ -1518,35 +1518,6 @@ class StreamingService : LifecycleService() {
         return CameraSession.delivering(SystemClock.elapsedRealtime(), runningStartedAtMs, CAMERA_STALL_MS, lastFrameAt, encodedAt)
     }
 
-        // If CameraX still delivers camera frames but its surface encoder has stalled,
-        // recover only the H.264 output path instead of tearing down the entire camera session.
-        if (viewersChanged && captureRunning && backend is CameraXCapture) {
-            val now = SystemClock.elapsedRealtime()
-            val cameraFrameAt = (backend as CameraXCapture).lastFrameAtMs
-            val encoder = h264StreamingEncoder?.h264HardwareEncoder
-            val encoderFrameAt = encoder?.takeIf { it.useSurface }?.lastOutputAtMs ?: 0L
-            val cameraStillLive = cameraFrameAt > 0L && now - cameraFrameAt <= CAMERA_STALL_MS
-            val encoderStalled = encoder?.useSurface == true &&
-                (encoder.drainFailed ||
-                    (now - runningStartedAtMs > CAMERA_STALL_MS &&
-                        (encoderFrameAt == 0L || now - encoderFrameAt > CAMERA_STALL_MS)))
-            if (cameraStillLive && encoderStalled) {
-                Log.w(TAG, "CameraX frames are live but H.264 surface output stalled; switching encoder to YUV without a full camera restart")
-                (backend as CameraXCapture).disableEncoderSurfaceAndUsePreview()
-                runningSession = CameraSession(
-                    cameraDemand(),
-                    camera1 = false,
-                    surfaceEncoder = h264StreamingEncoder?.h264HardwareEncoder?.useSurface == true,
-                    fps = streamFps(),
-                    camera = camId(),
-                )
-                runningStartedAtMs = SystemClock.elapsedRealtime()
-                h264StreamingEncoder?.h264HardwareEncoder?.requestKeyFrame()
-                updateSubStream()
-                return@withLock
-            }
-        }
-
     /**
      * A viewer joined or left while the camera runs. After a short settle, which folds a burst of
      * connections into one decision, [startCamera] restarts it only if the running session cannot serve
@@ -1646,6 +1617,35 @@ class StreamingService : LifecycleService() {
             // Nothing consumes night stills right now: fall through to a normal video session so
             // the camera stays warm and Camera AE keeps its frames.
         }
+        // If CameraX still delivers camera frames but its surface encoder has stalled,
+        // recover only the H.264 output path instead of tearing down the entire camera session.
+        if (viewersChanged && captureRunning && backend is CameraXCapture) {
+            val now = SystemClock.elapsedRealtime()
+            val cameraFrameAt = (backend as CameraXCapture).lastFrameAtMs
+            val encoder = h264StreamingEncoder?.h264HardwareEncoder
+            val encoderFrameAt = encoder?.takeIf { it.useSurface }?.lastOutputAtMs ?: 0L
+            val cameraStillLive = cameraFrameAt > 0L && now - cameraFrameAt <= CAMERA_STALL_MS
+            val encoderStalled = encoder?.useSurface == true &&
+                (encoder.drainFailed ||
+                    (now - runningStartedAtMs > CAMERA_STALL_MS &&
+                        (encoderFrameAt == 0L || now - encoderFrameAt > CAMERA_STALL_MS)))
+            if (cameraStillLive && encoderStalled) {
+                Log.w(TAG, "CameraX frames are live but H.264 surface output stalled; switching encoder to YUV without a full camera restart")
+                (backend as CameraXCapture).disableEncoderSurfaceAndUsePreview()
+                runningSession = CameraSession(
+                    cameraDemand(),
+                    camera1 = false,
+                    surfaceEncoder = h264StreamingEncoder?.h264HardwareEncoder?.useSurface == true,
+                    fps = streamFps(),
+                    camera = camId(),
+                )
+                runningStartedAtMs = SystemClock.elapsedRealtime()
+                h264StreamingEncoder?.h264HardwareEncoder?.requestKeyFrame()
+                updateSubStream()
+                return@withLock
+            }
+        }
+
         // A viewer joining or leaving restarts the camera only when the running session cannot serve the
         // viewers now connected, or has stopped delivering frames. Restarting on every connection cost a
         // close and an open each time, over 40 s on some Camera1 HALs, long enough to crash cameraserver.

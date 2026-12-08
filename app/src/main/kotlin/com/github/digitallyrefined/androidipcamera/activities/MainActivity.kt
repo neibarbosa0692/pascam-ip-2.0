@@ -654,10 +654,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun updatePreviewBackendUi() {
         val legacyView = findViewById<android.view.SurfaceView>(R.id.legacyPreviewView)
-        val camera1 = streamingService?.isUsingCamera1Backend() == true
-        val showLegacy = camera1 && !userHiddenPreview && legacyPreviewSurface?.isValid == true
+        // Camera1 and CameraX surface-encoder sessions both render the phone preview through
+        // CameraGlPipe. The regular PreviewView is used only when CameraX falls back to YUV.
+        val glPreview = streamingService?.isUsingGlPreviewBackend() == true
+        val showLegacy = glPreview && !userHiddenPreview && legacyPreviewSurface?.isValid == true
         legacyView.visibility = if (showLegacy) View.VISIBLE else View.GONE
-        viewBinding.viewFinder.visibility = if (!userHiddenPreview && !camera1) View.VISIBLE else View.GONE
+        viewBinding.viewFinder.visibility = if (!userHiddenPreview && !glPreview) View.VISIBLE else View.GONE
     }
 
     private fun hideShowPreview() {

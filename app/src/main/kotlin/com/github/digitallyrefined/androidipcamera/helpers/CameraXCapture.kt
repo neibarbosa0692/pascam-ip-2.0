@@ -256,8 +256,11 @@ class CameraXCapture(
      * continues with its YUV-fed H.264 fallback.
      */
     fun disableEncoderSurfaceAndUsePreview() {
-        main.execute {
-            if (released || encoderUseCase == null) return@execute
+        val switch = Runnable {
+            if (released || encoderUseCase == null) return@Runnable
+            // Change the bound use cases and notify the service as one main-thread operation.
+            // This prevents the service from publishing a session that still claims to use the
+            // surface encoder after the GL pipe and encoder have already been detached.
             encoderUseCase = null
             encoderSurfaceBound = false
             onEncoderSurfaceFallback?.invoke()
@@ -266,6 +269,11 @@ class CameraXCapture(
             } catch (e: Exception) {
                 Log.e(TAG, "Could not switch to the local Preview fallback: ${e.message}")
             }
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            switch.run()
+        } else {
+            main.execute(switch)
         }
     }
 

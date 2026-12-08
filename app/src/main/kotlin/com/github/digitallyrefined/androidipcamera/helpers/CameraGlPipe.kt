@@ -253,15 +253,21 @@ class CameraGlPipe(
         try {
             releasePreviewOutput()
             val output = request.output ?: return
-            output.eglSurface = EGL14.eglCreateWindowSurface(
-                eglDisplay, eglConfig, output.surface,
-                intArrayOf(EGL14.EGL_NONE), 0
-            )
-            if (output.eglSurface == EGL14.EGL_NO_SURFACE) {
-                Log.e(TAG, "Could not create the phone preview EGL surface")
-            } else {
-                previewOutput = output
-                request.attached = true
+            try {
+                output.eglSurface = EGL14.eglCreateWindowSurface(
+                    eglDisplay, eglConfig, output.surface,
+                    intArrayOf(EGL14.EGL_NONE), 0
+                )
+                if (output.eglSurface == EGL14.EGL_NO_SURFACE) {
+                    Log.w(TAG, "Could not create the phone preview EGL surface; encoder output remains active")
+                } else {
+                    previewOutput = output
+                    request.attached = true
+                }
+            } catch (e: Exception) {
+                // A stale/destroyed SurfaceView window must not terminate the GL thread that
+                // is also responsible for feeding the H.264 encoder.
+                Log.w(TAG, "Phone preview surface unavailable; encoder output remains active: ${e.message}")
             }
         } finally {
             request.done.countDown()

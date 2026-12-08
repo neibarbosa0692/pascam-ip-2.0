@@ -677,7 +677,18 @@ class StreamingService : LifecycleService() {
 
     // MainActivity attaches PreviewView here; camera restarts when a surface is set while streaming.
     fun setPreviewSurface(surfaceProvider: Preview.SurfaceProvider?) {
+        // Activity callbacks and client notifications can report the same provider several times.
+        // Rebinding CameraX for an unchanged surface tears down a healthy stream and can create
+        // repeated camera open/close cycles on slower HAL implementations.
+        if (currentSurfaceProvider === surfaceProvider) return
         currentSurfaceProvider = surfaceProvider
+
+        // CameraGlPipe owns the display surface in the GL fan-out path. Attaching/detaching that
+        // output is handled by setLegacyPreviewSurface(), so it must not restart the camera session.
+        val glOwnsPreview = (backend is Camera1Capture && glPipe != null) ||
+            (backend is CameraXCapture && cameraXGlPipe != null)
+        if (glOwnsPreview) return
+
         // Recording owns the camera session: stopping or restarting the camera now would tear
         // down the encoder and finalize the file, so leave the pipeline alone until it stops.
         if (localRecorder?.isRecording == true) return
@@ -700,8 +711,15 @@ class StreamingService : LifecycleService() {
         legacyPreviewSurface = surface
         legacyPreviewWidth = width
         legacyPreviewHeight = height
-        val pipe = glPipe
-        if (pipe != null && backend is Camera1Capture) {
+
+        // Both Camera1 and the CameraX hardware-encoder path can fan the same GL frame out
+        // to the phone display. The selected pipe is the only one allowed to own this surface.
+        val pipe = when (backend) {
+            is Camera1Capture -> glPipe
+            is CameraXCapture -> cameraXGlPipe
+            else -> null
+        }
+        if (pipe != null) {
             if (surface != null && surface.isValid) {
                 pipe.setPreviewOutput(surface, width, height)
             } else {
@@ -711,6 +729,11 @@ class StreamingService : LifecycleService() {
     }
 
     fun isUsingCamera1Backend(): Boolean = backend is Camera1Capture
+
+    /** True when the phone display is rendered as a second EGL output of the active GL pipe. */
+    fun isUsingGlPreviewBackend(): Boolean =
+        (backend is Camera1Capture && glPipe != null) ||
+            (backend is CameraXCapture && cameraXGlPipe != null)
 
     private fun notifyCameraBackendChanged() {
         sendBroadcast(
@@ -1669,10 +1692,9 @@ class StreamingService : LifecycleService() {
                             stopCamera()
                             startCamera1Backend(want, demand)
                         } else {
-                            // The user explicitly chose CameraX; keep streaming through the YUV path.
-                            cameraXGlPipe?.stop()
-                            cameraXGlPipe = null
-                            h264StreamingEncoder?.setEncoder(null)
+                            // The user explicitly chose CameraX; switch from the failed surface
+                            // encoder to YUV and rebind the regular Preview use case for the phone.
+                            (backend as? CameraXCapture)?.disableEncoderSurfaceAndUsePreview()
                         }
                     }
                 }
@@ -1884,6 +1906,9 @@ class StreamingService : LifecycleService() {
                     it.overlayRenderer = osdRenderer
                     it.start()
                     cameraXGlPipe = it
+                    legacyPreviewSurface?.takeIf { surface -> surface.isValid }?.let { surface ->
+                        it.setPreviewOutput(surface, legacyPreviewWidth, legacyPreviewHeight)
+                    }
                 }
 
                 h264SurfaceProvider = Preview.SurfaceProvider { request ->
@@ -1916,8 +1941,11 @@ class StreamingService : LifecycleService() {
             if (showScreenPreview) currentSurfaceProvider else null,
             h264SurfaceProvider,
             onEncoderSurfaceFallback = {
-                Log.i(TAG, "CameraX SurfaceProvider fallback triggered: switching H.264 to software YUV mode")
+                Log.i(TAG, "CameraX surface encoder unavailable; switching to software YUV and local Preview")
+                cameraXGlPipe?.stop()
+                cameraXGlPipe = null
                 h264?.setEncoder(null)
+                notifyCameraBackendChanged()
             }
         ) { img ->
             try {

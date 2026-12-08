@@ -687,13 +687,13 @@ class StreamingService : LifecycleService() {
         // output is handled by setLegacyPreviewSurface(), so it must not restart the camera session.
         val glOwnsPreview = cameraXGlPipe != null ||
             (backend is Camera1Capture && glPipe != null)
-        if (glOwnsPreview) return
 
-        // Once a capture session is running for a viewer/recorder, changes to the local
-        // SurfaceProvider are handled by PreviewView/SurfaceHolder surface callbacks. Do not
-        // tear down a healthy camera session just because the Activity pauses, resumes or hides
-        // the local preview; that would interrupt the independent network stream.
-        if (captureRunning && hasActiveClients()) return
+        // While viewers/recording need the camera, detaching or refreshing an already-bound
+        // preview must not restart the session. If the stream started before the Activity existed,
+        // however, a newly attached PreviewView still needs one bind (unless GL already supplies it).
+        if (captureRunning && hasActiveClients()) {
+            if (surfaceProvider == null || glOwnsPreview || runningSession?.demand?.preview == true) return
+        }
 
         // Recording owns the camera session: stopping or restarting the camera now would tear
         // down the encoder and finalize the file, so leave the pipeline alone until it stops.

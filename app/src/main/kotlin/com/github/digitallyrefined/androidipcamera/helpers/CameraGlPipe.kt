@@ -151,18 +151,40 @@ class CameraGlPipe(
                         EGL14.eglSwapBuffers(eglDisplay, eglSurface)
                     }
                     if (sec != null && secondaryDue) {
-                        EGL14.eglMakeCurrent(eglDisplay, sec.eglSurface, sec.eglSurface, eglContext)
-                        drawFrame(sec.width, sec.height)
-                        EGLExt.eglPresentationTimeANDROID(eglDisplay, sec.eglSurface, timestamp)
-                        EGL14.eglSwapBuffers(eglDisplay, sec.eglSurface)
-                        EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                        try {
+                            check(EGL14.eglMakeCurrent(eglDisplay, sec.eglSurface, sec.eglSurface, eglContext)) {
+                                "Could not activate secondary EGL output"
+                            }
+                            drawFrame(sec.width, sec.height)
+                            EGLExt.eglPresentationTimeANDROID(eglDisplay, sec.eglSurface, timestamp)
+                            check(EGL14.eglSwapBuffers(eglDisplay, sec.eglSurface)) {
+                                "Could not present secondary EGL output"
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Secondary EGL output detached; main stream remains active: ${e.message}")
+                            releaseSecondary()
+                        } finally {
+                            EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                        }
                     }
                     if (preview != null && preview.width > 0 && preview.height > 0) {
-                        EGL14.eglMakeCurrent(eglDisplay, preview.eglSurface, preview.eglSurface, eglContext)
-                        drawFrame(preview.width, preview.height)
-                        EGLExt.eglPresentationTimeANDROID(eglDisplay, preview.eglSurface, timestamp)
-                        EGL14.eglSwapBuffers(eglDisplay, preview.eglSurface)
-                        EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                        try {
+                            check(EGL14.eglMakeCurrent(eglDisplay, preview.eglSurface, preview.eglSurface, eglContext)) {
+                                "Could not activate phone preview EGL output"
+                            }
+                            drawFrame(preview.width, preview.height)
+                            EGLExt.eglPresentationTimeANDROID(eglDisplay, preview.eglSurface, timestamp)
+                            check(EGL14.eglSwapBuffers(eglDisplay, preview.eglSurface)) {
+                                "Could not present phone preview EGL output"
+                            }
+                        } catch (e: Exception) {
+                            // A SurfaceView may be destroyed while OBS is still consuming the encoder.
+                            // Never let a local-display failure terminate the shared camera/encoder GL loop.
+                            Log.w(TAG, "Phone preview EGL output detached; stream remains active: ${e.message}")
+                            releasePreviewOutput()
+                        } finally {
+                            EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                        }
                     }
                 } else {
                     Thread.sleep(2)
